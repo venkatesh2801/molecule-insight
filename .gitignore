@@ -1,0 +1,59 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+main/chemprop_env/
+test/chemprop_env/
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and temp files
+*.log
+tmp/
+temp/
+temp_smiles.csv
+
+# Generated prediction outputs
+*_preds.csv
+main/*_preds.csv
+hydration_energy_preds.csv
+logP_preds.csv
+solubility_preds.csv
+toxicity_preds.csv
+
+# Model artifacts and other large binaries
+*.pt
+*.pth
+*.ckpt
+
+# Optional large data/model folders
+# Uncomment if you do not want to commit datasets or trained models
+# data/raw/
+# main/data/raw/
+# main/models/
+# models/
