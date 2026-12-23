@@ -1,0 +1,10 @@
+{
+  "dataset": "freesolv",
+  "split": "random",
+  "seed": 0,
+  "n_test": 65,
+  "metric": "rmse",
+  "value": 1.6136,
+  "unit": "kcal/mol",
+  "epochs": 30
+}

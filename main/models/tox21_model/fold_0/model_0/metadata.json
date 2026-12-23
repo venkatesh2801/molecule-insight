@@ -1,0 +1,10 @@
+{
+  "dataset": "tox21",
+  "split": "random",
+  "seed": 0,
+  "n_test": 783,
+  "metric": "auc",
+  "value": 0.7997,
+  "unit": "ROC-AUC, mean over 12 tasks",
+  "epochs": 30
+}

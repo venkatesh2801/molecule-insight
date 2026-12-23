@@ -1,0 +1,10 @@
+{
+  "dataset": "lipophilicity",
+  "split": "random",
+  "seed": 0,
+  "n_test": 420,
+  "metric": "rmse",
+  "value": 0.6515,
+  "unit": "logD (unitless)",
+  "epochs": 30
+}
