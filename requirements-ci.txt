@@ -1,0 +1,7 @@
+# Lightweight dependencies for the test suite (no PyTorch / Chemprop).
+flask>=3.1.0
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+rdkit>=2025.3.1
+pytest>=8
