@@ -9,34 +9,6 @@ function parseSmiles(input) {
     .filter(Boolean);
 }
 
-function mockPredict(smilesList) {
-  return smilesList.reduce((acc, smi) => {
-    const len = smi.length;
-    const aromaticFactor = (smi.match(/c/g) || []).length;
-    const oxygenFactor = (smi.match(/O/g) || []).length;
-
-    const logP = Number((0.4 * len + aromaticFactor * 0.25).toFixed(3));
-    const solubility = Number((1.8 - logP * 0.55 - oxygenFactor * 0.05).toFixed(3));
-    const hydration = Number((-2.5 - oxygenFactor * 0.6 + aromaticFactor * 0.2).toFixed(3));
-
-    acc[smi] = {
-      solubility,
-      logP,
-      hydration_energy: hydration,
-      toxicity: {
-        NR_AR: { probability: Number(Math.min(0.95, 0.08 * len).toFixed(3)) },
-        SR_MMP: { probability: Number(Math.min(0.95, 0.05 * aromaticFactor + 0.1).toFixed(3)) }
-      },
-      explanation: {
-        LengthProxy: len,
-        AromaticCountProxy: aromaticFactor,
-        OxygenCountProxy: oxygenFactor
-      }
-    };
-    return acc;
-  }, {});
-}
-
 async function fetchPredictions(smilesList) {
   const response = await fetch("/api/predict", {
     method: "POST",
@@ -45,7 +17,16 @@ async function fetchPredictions(smilesList) {
   });
 
   if (!response.ok) {
-    throw new Error("Prediction API is unavailable");
+    let detail = "";
+    try {
+      const body = await response.json();
+      detail = body.detail || body.error || "";
+    } catch {
+      // response was not JSON
+    }
+    throw new Error(
+      `Prediction failed (HTTP ${response.status})${detail ? `: ${detail}` : ""}`
+    );
   }
 
   return response.json();
@@ -108,9 +89,9 @@ export default function PredictorPage() {
       const data = await fetchPredictions(smilesList);
       setResults(data);
     } catch (apiError) {
-      // Keeps the UI useful before backend API wiring.
-      setResults(mockPredict(smilesList));
-      setError(`${apiError.message}. Showing local preview predictions.`);
+      // Never show invented numbers: clear results and show the real error.
+      setResults({});
+      setError(apiError.message);
     } finally {
       setLoading(false);
     }
@@ -120,7 +101,7 @@ export default function PredictorPage() {
     <div className="layout-grid">
       <GlassCard>
         <h2 className="section-title">Predict Properties</h2>
-        <p className="section-text">Paste one SMILES per line. API-first with local preview fallback.</p>
+        <p className="section-text">Paste one SMILES per line. Predictions come from the trained models; if the API is down you will see an error, not made-up numbers.</p>
         <textarea
           className="smiles-input"
           value={input}
