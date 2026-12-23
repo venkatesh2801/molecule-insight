@@ -24,12 +24,20 @@ def _load_model_predictor() -> tuple[Optional[Callable], Optional[str]]:
     try:
         from predict_esol_logp import MODEL_PATHS  # type: ignore
         from predict_esol_logp import predict as model_predict  # type: ignore
+        from predict_esol_logp import warm_up  # type: ignore
     except Exception as exc:  # noqa: BLE001 - report any import failure
         return None, f"{type(exc).__name__}: {exc}"
 
     missing = [name for name, path in MODEL_PATHS.items() if not os.path.exists(path)]
     if missing:
         return None, f"Model checkpoints not found for: {', '.join(missing)}"
+
+    # Load every model now. A checkpoint that cannot be loaded is reported by /health instead of
+    # failing the first request, and later requests skip loading entirely.
+    try:
+        warm_up()
+    except Exception as exc:  # noqa: BLE001 - report any load failure
+        return None, f"Models failed to load: {type(exc).__name__}: {exc}"
 
     return model_predict, None
 

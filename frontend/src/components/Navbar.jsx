@@ -1,41 +1,37 @@
-import { FlaskConical, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { motion } from "framer-motion";
 import { NavLink } from "react-router-dom";
+import Logo from "./Logo";
+import StatusDot from "./StatusDot";
 
-const navItems = [
-  { to: "/", label: "Home" },
-  { to: "/predict", label: "Predict" },
-  { to: "/models", label: "Models" },
-  { to: "/about", label: "About" }
+const items = [
+  { to: "/", label: "Predict", end: true },
+  { to: "/results", label: "Results" },
+  { to: "/audit", label: "Audit" }
 ];
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
-
   return (
-    <header className="nav-root">
+    <header className="nav">
       <div className="nav-inner">
-        <NavLink to="/" className="brand" onClick={() => setOpen(false)}>
-          <FlaskConical size={18} />
+        <NavLink to="/" className="wordmark" aria-label="Molecule Insight, home">
+          <Logo />
           <span>Molecule Insight</span>
         </NavLink>
 
-        <nav className={`nav-links ${open ? "is-open" : ""}`}>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
-              onClick={() => setOpen(false)}
-            >
-              {item.label}
+        <nav className="nav-links" aria-label="Main">
+          {items.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end} className="nav-link">
+              {({ isActive }) => (
+                <>
+                  <span>{item.label}</span>
+                  {isActive && <motion.span layoutId="nav-underline" className="nav-underline" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
 
-        <button className="menu-btn" onClick={() => setOpen((prev) => !prev)} aria-label="menu">
-          {open ? <X size={18} /> : <Menu size={18} />}
-        </button>
+        <StatusDot />
       </div>
     </header>
   );
