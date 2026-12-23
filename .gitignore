@@ -57,3 +57,6 @@ toxicity_preds.csv
 # main/data/raw/
 # main/models/
 # models/
+
+# Evaluation scratch output (regenerate with main/scripts/run_eval.py)
+runs/

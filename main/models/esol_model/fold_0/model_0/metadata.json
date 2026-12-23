@@ -1,0 +1,10 @@
+{
+  "dataset": "esol",
+  "split": "random",
+  "seed": 0,
+  "n_test": 113,
+  "metric": "rmse",
+  "value": 0.6872,
+  "unit": "log(mol/L)",
+  "epochs": 30
+}
