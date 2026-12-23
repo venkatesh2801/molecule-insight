@@ -27,9 +27,13 @@ Source: [`results/eval_summary.md`](results/eval_summary.md), per-run rows in [`
 | Tox21 (783) | mean ROC-AUC, 12 tasks | random | n/a | **0.807 +/- 0.017** | 0.801 +/- 0.009 |
 | Tox21 (783) | mean ROC-AUC, 12 tasks | scaffold | n/a | **0.728 +/- 0.002** | 0.715 +/- 0.003 |
 
-- Chemprop beats the random forest on all three regression sets, most clearly on scaffold splits.
-  On FreeSolv scaffold the forest is barely better than predicting the mean.
-- On Tox21 the GNN has no advantage over the forest.
+- On random splits Chemprop beats the forest on ESOL and Lipophilicity. On FreeSolv the gap (1.70 vs 2.07) is smaller than
+  the forest's own seed-to-seed spread (0.68), and Chemprop is ahead in only 3 of 5 paired seeds, so treat it as a tie.
+- On scaffold splits Chemprop beats the forest on all three regression sets, most clearly on FreeSolv, where the forest is
+  barely better than predicting the mean.
+- On Tox21 the GNN has no advantage over the forest: a tie on random splits, and behind on scaffold splits (0.715 vs 0.728).
+- Here a win or loss means the gap between the two means is larger than the bigger of the two seed-to-seed standard
+  deviations; anything smaller is called a tie.
 - Scaffold splits cost 9% (Lipophilicity) to 67% (FreeSolv) in RMSE and 0.086 in Tox21 AUC.
   The scaffold-split sd excludes split-to-split variance, since the split is a single deterministic one.
 
@@ -71,6 +75,11 @@ Details in [`results/step1_data_fix.md`](results/step1_data_fix.md).
 4. The old FreeSolv figure (about 1.05 kcal/mol after rescaling) could not be reproduced with Chemprop 2.3.1; the
    retrained models give 1.70 +/- 0.14 across 5 random splits. The cause was not isolated.
 5. `python -m chemprop.cli.main` is a silent no-op in Chemprop 2.3.1. The code now calls the entry point directly.
+6. **Every API request took about 20 s**, because each one started four Chemprop subprocesses that reloaded PyTorch and the
+   checkpoints. The models now load once, in-process, when the server starts (about 3 s), and a request takes about 12 ms
+   on a 4-core CPU. Over 120 output numbers, the largest difference from the old path is 2.4e-07.
+   One trap on the way: Chemprop's dataloader drops a final batch of one molecule by default, which silently lost the answer for
+   1, 65, 129... molecules; `tests/test_model_bank.py` covers those batch sizes.
 
 ## Reproduce
 
@@ -86,8 +95,16 @@ python main/scripts/train_api_models.py    # builds the 4 models the API serves:
 python -m pytest -q tests                  # no PyTorch needed (see requirements-ci.txt)
 ```
 
-Run the API with `python main/app.py` (port 8001; `/health` reports whether the model files exist), then the front end with
-`cd frontend && npm install && npm run dev`. Model weights are git-ignored; `train_api_models.py` regenerates them.
+Run the API with `python main/app.py` (port 8001; it loads all four models at start-up, and `/health` reports whether they
+loaded), then the front end with `cd frontend && npm install && npm run dev`. Model weights are git-ignored;
+`train_api_models.py` regenerates them.
+
+The front end has three pages: Predict (a SMILES string in, four properties out, with the molecule drawn in the browser by
+RDKit's WebAssembly build), Results (every figure above, drawn from the evaluation runs) and Audit (what was wrong with the
+first version, with the data behind each problem). The Results and Audit pages read JSON files in `frontend/src/data/`, which
+`python main/scripts/export_frontend_data.py` regenerates from `results/` and the datasets (add `--examples` to also re-run the
+saved example predictions, which needs the trained models). Tests that load the models are skipped when they are absent;
+`RUN_SLOW_TESTS=1` adds a check that the in-process predictions match the old command-line path.
 
 ## Layout
 
@@ -97,9 +114,12 @@ Run the API with `python main/app.py` (port 8001; `/health` reports whether the 
 | `main/scripts/run_eval.py` | Chemprop vs random forest vs mean, many splits and seeds |
 | `main/scripts/cross_dataset*.py` | AqSolDB to ESOL experiment and similarity analysis |
 | `main/scripts/uncertainty.py` | ensemble spread and similarity vs real error |
-| `main/scripts/predict_esol_logp.py` | inference used by the API |
+| `main/scripts/predict_esol_logp.py` | inference used by the API (formats the response) |
+| `main/scripts/model_bank.py` | loads the four checkpoints once and predicts in-process |
+| `main/scripts/export_frontend_data.py` | writes the JSON the Results and Audit pages draw from |
 | `main/app.py` | Flask API: `GET /health`, `POST /api/predict` |
-| `tests/` | data sanity, split properties, API failure behaviour, connectivity keys |
+| `frontend/` | React + Vite app: Predict, Results and Audit pages |
+| `tests/` | data sanity, split properties, API failure behaviour, connectivity keys, batch-size checks for inference |
 | `results/` | all result tables and per-run CSVs |
 
 ## Limitations

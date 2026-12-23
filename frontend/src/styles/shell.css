@@ -1,0 +1,142 @@
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bench);
+  border-bottom: 1px solid var(--rule);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  max-width: var(--page-max);
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wordmark:hover {
+  color: var(--ink);
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.nav-link {
+  position: relative;
+  padding: 8px 12px;
+  color: var(--slate);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 160ms;
+}
+
+.nav-link:hover,
+.nav-link[aria-current="page"] {
+  color: var(--ink);
+}
+
+.nav-underline {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 3px;
+  background: var(--prediction);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--slate);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--slate-soft);
+}
+
+.status-ready .status-dot {
+  background: var(--measured);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--measured) 45%, transparent);
+  animation: ping 2.6s var(--ease-out) 1;
+}
+
+.status-degraded .status-dot {
+  background: var(--caution);
+}
+
+.status-offline .status-dot {
+  background: transparent;
+  border: 2px solid var(--caution);
+}
+
+.status-offline,
+.status-degraded {
+  color: var(--caution-ink);
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--measured) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.footer {
+  margin-top: clamp(48px, 6vw, 80px);
+  border-top: 1px solid var(--rule);
+  padding: 28px 0 48px;
+  color: var(--slate);
+  font-size: var(--t-xs);
+}
+
+.footer .page {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+}
+
+.footer p {
+  max-width: 70ch;
+}
+
+@media (max-width: 640px) {
+  .status-text {
+    display: none;
+  }
+  .nav-inner {
+    gap: 12px;
+  }
+  .wordmark span {
+    display: none;
+  }
+}

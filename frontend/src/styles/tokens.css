@@ -1,0 +1,44 @@
+:root {
+  /* Surfaces */
+  --bench: #f4f6f9;
+  --paper: #ffffff;
+  --wash: #e8edf4;
+  --rule: #d3dae3;
+
+  /* Ink */
+  --ink: #0c1f3d;
+  --slate: #55657d;
+  --slate-soft: #7d8aa0;
+
+  /* Colour grammar: magenta is the model's answer, blue is what was measured,
+     amber is a warning. They are never used for anything else. */
+  --prediction: #d6177a;
+  --prediction-deep: #b40f64;
+  --prediction-wash: #fbe4f0;
+  --measured: #2457d6;
+  --measured-deep: #1a3fa3;
+  --measured-wash: #dfe8fb;
+  --caution: #d98e04;
+  --caution-ink: #8a5a00;
+  --caution-wash: #fdf0d2;
+
+  /* Type */
+  --font-ui: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-text: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Scale */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9rem;
+  --t-md: 1rem;
+  --t-lg: 1.0625rem;
+  --t-xl: 1.25rem;
+  --t-2xl: 1.5rem;
+
+  /* Layout */
+  --page-max: 1240px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --radius: 4px;
+
+  --ease-out: cubic-bezier(0.22, 0.7, 0.2, 1);
+}
