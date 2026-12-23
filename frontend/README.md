@@ -3,9 +3,10 @@
 React 18 and Vite. Three pages:
 
 - **Predict** (`/`): a SMILES string in, solubility, lipophilicity, hydration free energy and 12 toxicity scores out.
-  The molecule is drawn in the browser by RDKit's WebAssembly build. The numbers come from the Flask API. Under the
-  drawing, "Why the model says this" shades each atom by how much it pushes the chosen prediction up (magenta) or down
-  (green), lists the atoms that matter most, and shows that the shares add up to the answer.
+  The molecule is read in the browser by RDKit's WebAssembly build and drawn as a skeletal formula that you can play with:
+  drag an atom and the rest follows like jelly, click one to swap its element and see what that does to the chosen
+  prediction. The numbers come from the Flask API. Each atom glows orange where it raises the chosen prediction and teal
+  where it lowers it, and a list shows the atoms that matter most and that their shares add up to the answer.
 - **Results** (`/results`): how well the models predict molecules they have not seen. Every figure is drawn from the
   evaluation runs in `results/`, and every sentence under a chart is computed from the same data.
 - **Audit** (`/audit`): what was wrong with the first version, with the data behind each problem, and the checks the
@@ -16,6 +17,7 @@ React 18 and Vite. Three pages:
 ```bash
 npm install
 npm run dev        # http://localhost:5173, proxies /api and /health to http://localhost:8001
+npm test           # 19 tests: the drawing, the physics and the atom swaps (Node 20 or newer)
 npm run build      # production build in dist/
 ```
 
@@ -82,13 +84,18 @@ from those files. A win or loss needs a gap larger than the seed-to-seed spread.
 
 ## Design notes
 
-- Tokens live in `src/styles/tokens.css`. Magenta always means a model's answer, blue means measured data or the random-forest
-  baseline, and amber means caution. They are not used for anything else, with one extension: inside the atom explanation
-  magenta means "pushes the prediction up" and green (`--pull`) means "pulls it down". While the halos are on, element
-  colours on the drawing step aside so those are the only colours there.
-- The halos are a separate SVG laid over RDKit's drawing (`AtomHalos.jsx`). Real RDKit highlights would change its scale, so
-  RDKit is asked only for the centre of each atom, through an invisible highlight per atom that `lib/rdkit.js` reads and
-  strips. Radii use an ease-out tween: a spring can swing a radius below zero, which SVG rejects.
+- Tokens live in `src/styles/tokens.css`. Cobalt (`--model`) is the model's answer and anything you can press. Measured data
+  and baselines stay grey (`--data`), so the model is the one coloured thing on a chart. Orange (`--up`) and teal (`--down`)
+  appear together only to say which way an atom pushes an answer, and yellow is kept for warnings. Orange and teal were chosen to
+  stay apart for red-green colour blindness, and the cobalt and ink text colours pass 4.5:1 on white.
+- The molecule is not an RDKit drawing. `lib/rdkit.js` asks RDKit for 2D coordinates (CoordGen), bonds and charges, and
+  `lib/skeleton.js` turns them into labels, bond paths and rings. `components/MoleculeStage.jsx` draws that as SVG, and
+  `lib/softbody.js` moves it: bonds, angles and ring braces are springs, the dragged atom is held by the pointer, and every atom is
+  tethered to its home position so a tangle always unravels. One animation loop writes the positions straight to the SVG, and
+  React only builds the elements. With reduced motion on, nothing moves by itself and a released atom snaps home.
+- Swapping an atom (`lib/swap.js`) edits one token of the SMILES string, so atom order stays the same. Only plain organic-subset
+  atoms are offered, each swap is checked with RDKit first, and the change in the chosen prediction is asked of the API in
+  one request when the menu opens.
 - Charts are plain SVG and canvas, scaled with `d3-scale`; there is no chart library. Motion uses Framer Motion and follows
   the operating system's reduced-motion setting.
 - Fonts (Archivo, Source Serif 4, JetBrains Mono) are self-hosted through `@fontsource-variable`, so the page makes no

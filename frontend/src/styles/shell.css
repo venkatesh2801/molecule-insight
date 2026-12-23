@@ -60,7 +60,7 @@
   right: 12px;
   bottom: -1px;
   height: 3px;
-  background: var(--prediction);
+  background: var(--model);
 }
 
 .status {
@@ -81,8 +81,8 @@
 }
 
 .status-ready .status-dot {
-  background: var(--measured);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--measured) 45%, transparent);
+  background: var(--model);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--model) 45%, transparent);
   animation: ping 2.6s var(--ease-out) 1;
 }
 
@@ -102,7 +102,7 @@
 
 @keyframes ping {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--measured) 45%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--model) 45%, transparent);
   }
   70%,
   100% {

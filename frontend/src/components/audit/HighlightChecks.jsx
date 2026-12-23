@@ -14,10 +14,10 @@ const OUTPUTS = [
 // Four rankings of a molecule's atoms are compared. The first two should agree with the highlights, the last two
 // are controls that must not.
 const LANES = [
-  { key: "rho_removal", glyph: "dot", short: "Highlights against deleting each atom" },
-  { key: "rho_other_seeds", glyph: "diamond", short: "Highlights of models retrained with other seeds" },
-  { key: "rho_removal_shuffled", glyph: "ring", short: "Control: the same highlights, shuffled inside each molecule" },
-  { key: "rho_reinit_abs", glyph: "square", short: "Control: sizes of the highlights of a network that was never trained" }
+  { key: "rho_removal", glyph: "dot", short: "Colours against deleting atoms" },
+  { key: "rho_other_seeds", glyph: "diamond", short: "Colours of retrained models" },
+  { key: "rho_removal_shuffled", glyph: "ring", short: "Control: shuffled colours" },
+  { key: "rho_reinit_abs", glyph: "square", short: "Control: untrained network" }
 ];
 
 const LANE_H = 17;
@@ -106,9 +106,9 @@ export default function HighlightChecks() {
         ))}
       </ul>
 
-      <p className="hl-note">Bars are 95% intervals over molecules. For toxicity, a dot is the mean over the 12 assays and the bar is their range.</p>
+      <p className="hl-note">Bars are 95% intervals over molecules. For toxicity the dot is the mean of 12 assays and the bar is their range.</p>
 
-      <div className={`hl-plot ${stacked ? "is-stacked" : ""}`} ref={ref} role="img" aria-label="Agreement between rankings of the atoms of a molecule, for four outputs. The highlights agree with deleting atoms far more than shuffled or untrained highlights do. The numbers are in the table below.">
+      <div className={`hl-plot ${stacked ? "is-stacked" : ""}`} ref={ref} role="img" aria-label="Agreement between rankings of the atoms of a molecule, for four outputs. The highlights agree with deleting atoms far more than shuffled or untrained highlights do. The numbers are in the list below.">
         {OUTPUTS.map((output) => (
           <Row key={output.key} output={output} checks={checks} sx={sx} width={plotWidth} inView={inView} reduce={reduce} />
         ))}

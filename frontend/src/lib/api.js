@@ -7,10 +7,14 @@ export class ApiError extends Error {
   }
 }
 
+// A server error with no JSON in it is not an answer from the API. It is the dev proxy saying nothing is listening.
+const isSilent = (response, body) => response.status >= 500 && Object.keys(body).length === 0;
+
 export async function fetchHealth() {
   try {
     const response = await fetch("/health");
     const body = await response.json().catch(() => ({}));
+    if (isSilent(response, body)) return { reachable: false, ready: false, detail: "The prediction service is not running." };
     return { reachable: true, ready: response.ok && body.model_backend === true, detail: body.detail || "" };
   } catch {
     return { reachable: false, ready: false, detail: "The prediction service is not running." };
@@ -29,6 +33,7 @@ export async function predict(smilesList) {
     throw new ApiError("The prediction service is not running.", { code: "offline" });
   }
   const body = await response.json().catch(() => ({}));
+  if (isSilent(response, body)) throw new ApiError("The prediction service is not running.", { code: "offline" });
   if (!response.ok) {
     const message =
       body.error === "model_unavailable"
@@ -54,6 +59,7 @@ export async function explain(smiles) {
     throw new ApiError("The prediction service is not running.", { code: "offline" });
   }
   const body = await response.json().catch(() => ({}));
+  if (isSilent(response, body)) throw new ApiError("The prediction service is not running.", { code: "offline" });
   if (!response.ok) {
     const missingRoute = response.status === 404;
     const message = missingRoute

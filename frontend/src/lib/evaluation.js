@@ -10,9 +10,9 @@ export const DATASETS = [
 ];
 
 export const MODELS = {
-  chemprop: { key: "chemprop", label: "Chemprop", note: "Graph neural network, 30 epochs, untuned", color: "var(--prediction)" },
-  rf_morgan: { key: "rf_morgan", label: "Random forest", note: "500 trees on Morgan fingerprints", color: "var(--measured)" },
-  train_mean: { key: "train_mean", label: "Training mean", note: "Always predicts the average", color: "var(--slate)" }
+  chemprop: { key: "chemprop", label: "Chemprop", note: "Graph neural network", color: "var(--model)" },
+  rf_morgan: { key: "rf_morgan", label: "Random forest", note: "On Morgan fingerprints", color: "var(--data-deep)" },
+  train_mean: { key: "train_mean", label: "Training mean", note: "Always the training average", color: "var(--slate)" }
 };
 
 const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;

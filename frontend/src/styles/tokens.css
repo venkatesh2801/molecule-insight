@@ -1,31 +1,34 @@
 :root {
-  /* Surfaces */
-  --bench: #f4f6f9;
+  /* Surfaces: a cool, slightly blue grey page with white working areas. */
+  --bench: #f3f5f8;
   --paper: #ffffff;
-  --wash: #e8edf4;
-  --rule: #d3dae3;
+  --wash: #e7ebf2;
+  --rule: #d5dbe5;
+  --grid: #e2e7ee;
 
   /* Ink */
-  --ink: #0c1f3d;
-  --slate: #55657d;
-  --slate-soft: #7d8aa0;
+  --ink: #0e1b33;
+  --slate: #4f5d75;
+  --slate-soft: #7a879c;
 
-  /* Colour grammar: magenta is the model's answer, blue is what was measured,
-     amber is a warning. They are never used for anything else. The one extra
-     colour is green, which only ever means "pulls the prediction down" in the
-     atom explanation, where magenta means "pushes it up". */
-  --prediction: #d6177a;
-  --prediction-deep: #b40f64;
-  --prediction-wash: #fbe4f0;
-  --measured: #2457d6;
-  --measured-deep: #1a3fa3;
-  --measured-wash: #dfe8fb;
-  --pull: #0e9a86;
-  --pull-deep: #087060;
-  --pull-wash: #d9f2ec;
-  --caution: #d98e04;
-  --caution-ink: #8a5a00;
-  --caution-wash: #fdf0d2;
+  /* Colour grammar. Cobalt is the model and anything you can press. Measured data and baselines stay grey, so
+     the model is the one coloured thing on a chart. Orange and teal appear together only to say which way an atom
+     pushes an answer: orange raises it, teal lowers it. Yellow is reserved for warnings. */
+  --model: #2350e0;
+  --model-deep: #1a3cb0;
+  --model-wash: #e4ebff;
+  --data: #8f9bb0;
+  --data-deep: #5b6880;
+  --data-wash: #dfe4ed;
+  --up: #e0531f;
+  --up-deep: #b83f12;
+  --up-wash: #ffe9de;
+  --down: #0b8f94;
+  --down-deep: #07666b;
+  --down-wash: #d9f1f2;
+  --caution: #c99700;
+  --caution-ink: #6b5200;
+  --caution-wash: #fff4cc;
 
   /* Type */
   --font-ui: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -40,10 +43,12 @@
   --t-xl: 1.25rem;
   --t-2xl: 1.5rem;
 
-  /* Layout */
+  /* Layout: every page lines up on the same outer edges and the same column gap. */
   --page-max: 1240px;
   --gutter: clamp(20px, 4vw, 48px);
+  --col-gap: clamp(24px, 3.4vw, 48px);
   --radius: 4px;
+  --radius-lg: 10px;
 
   --ease-out: cubic-bezier(0.22, 0.7, 0.2, 1);
 }

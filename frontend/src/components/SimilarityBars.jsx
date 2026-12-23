@@ -18,9 +18,7 @@ export default function SimilarityBars({ bins, unit }) {
             <span className="num">{t}</span>
           </div>
         ))}
-        <div className="simbars-overall" style={{ bottom: `${(overall.rmse / AXIS_MAX) * 100}%` }}>
-          <span>All {overall.n.toLocaleString("en-US")} molecules: {overall.rmse.toFixed(3)}</span>
-        </div>
+        <div className="simbars-overall" style={{ bottom: `${(overall.rmse / AXIS_MAX) * 100}%` }} />
         <div className="simbars-columns">
           {parts.map((b, i) => (
             <div key={b.bin} className="simbar-slot">
@@ -32,7 +30,7 @@ export default function SimilarityBars({ bins, unit }) {
                 viewport={{ once: true, amount: 0.7 }}
                 transition={{ type: "spring", stiffness: 120, damping: 20, delay: i * 0.08 }}
               >
-                <span className="simbar-value num">{b.rmse.toFixed(3)}</span>
+                <span className="simbar-value num">{b.rmse.toFixed(2)}</span>
               </motion.div>
             </div>
           ))}
@@ -47,7 +45,7 @@ export default function SimilarityBars({ bins, unit }) {
         ))}
       </div>
       <figcaption className="simbars-caption">
-        RMSE in {unit} by the highest Tanimoto similarity to any training molecule (Morgan fingerprints, radius 2, 2,048 bits).
+        <i className="simbars-key" aria-hidden="true" /> All {overall.n.toLocaleString("en-US")} molecules, {overall.rmse.toFixed(2)}. RMSE in {unit}, by the highest Tanimoto similarity to any training molecule.
       </figcaption>
     </figure>
   );

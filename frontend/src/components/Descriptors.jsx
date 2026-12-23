@@ -11,7 +11,7 @@ const CELLS = [
   { key: "fsp3", label: "Fraction sp3 carbon", format: (v) => v.toFixed(2) }
 ];
 
-// Facts RDKit calculates from the structure. Shown apart from the model's predictions on purpose.
+// Facts RDKit calculates from the structure, shown apart from the model's predictions on purpose.
 export default function Descriptors({ analysis }) {
   const d = analysis?.valid ? analysis.descriptors : null;
   return (
@@ -24,7 +24,7 @@ export default function Descriptors({ analysis }) {
           </div>
         ))}
       </dl>
-      <p>Calculated by RDKit from the structure. These are not model predictions.</p>
+      <p>Calculated by RDKit from the structure, not predicted.</p>
     </div>
   );
 }

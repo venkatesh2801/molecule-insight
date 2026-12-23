@@ -2,6 +2,7 @@
 // in the browser, with the same toolkit the Python backend uses.
 import initRDKitModule from "@rdkit/rdkit";
 import wasmUrl from "@rdkit/rdkit/RDKit_minimal.wasm?url";
+import { SYMBOLS, readMolecule } from "./skeleton";
 
 let enginePromise = null;
 
@@ -10,25 +11,10 @@ export function loadRDKit() {
   return enginePromise;
 }
 
-const SYMBOLS = (
-  "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr " +
-  "Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu " +
-  "Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn"
-).split(" ");
-
-// Ink for carbon and bonds; conventional element hues, tuned to sit with the palette.
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-const ATOM_PALETTE = {
-  "-1": rgb("#0c1f3d"),
-  7: rgb("#2d3fb0"),
-  8: rgb("#e0481c"),
-  9: rgb("#16988a"),
-  15: rgb("#c9660a"),
-  16: rgb("#a67c00"),
-  17: rgb("#1f8f48"),
-  35: rgb("#8c3b1f"),
-  53: rgb("#7a3fb5")
-};
+// Thumbnails only: every label in ink, so the small drawings read as one family with the plate. RDKit colours
+// oxygen red and nitrogen blue unless each element is given a colour, so all of them are listed.
+const INK = [0.055, 0.106, 0.2];
+const ALL_INK = Object.fromEntries(["-1", ...Array.from({ length: 118 }, (_, i) => String(i + 1))].map((z) => [z, INK]));
 
 function drawOptions({ width, height, bondLineWidth, baseFontSize }) {
   return JSON.stringify({
@@ -40,26 +26,9 @@ function drawOptions({ width, height, bondLineWidth, baseFontSize }) {
     multipleBondOffset: 0.16,
     clearBackground: false,
     backgroundColour: [1, 1, 1, 0],
-    atomColourPalette: ATOM_PALETTE
+    atomColourPalette: ALL_INK,
+    symbolColour: INK
   });
-}
-
-// RDKit only reports where it drew each atom through the highlight circles, so every atom gets an invisible,
-// tiny one. The circles are read for their centres and then removed from the drawing. Real highlights would change
-// RDKit's scale, which is why the halos of an explanation are drawn separately (see AtomHalos).
-const ELLIPSE = /<ellipse cx='([\d.-]+)' cy='([\d.-]+)' rx='[\d.-]+' ry='[\d.-]+' class='atom-(\d+)'[^>]*\/>\n?/g;
-
-function drawWithCentres(mol, size, atomCount) {
-  const atoms = Array.from({ length: atomCount }, (_, i) => i);
-  const details = JSON.parse(drawOptions(size));
-  details.atoms = atoms;
-  details.bonds = [];
-  details.highlightColour = [0, 0, 0, 0];
-  details.highlightAtomRadii = Object.fromEntries(atoms.map((i) => [i, 0.05]));
-  const raw = mol.get_svg_with_highlights(JSON.stringify(details));
-  const centres = new Array(atomCount).fill(null);
-  for (const match of raw.matchAll(ELLIPSE)) centres[Number(match[3])] = { x: Number(match[1]), y: Number(match[2]) };
-  return { svg: raw.replace(ELLIPSE, ""), centres };
 }
 
 function tidySvg(svg) {
@@ -99,17 +68,16 @@ export function analyse(rdkit, smiles) {
     mol = rdkit.get_mol(smiles);
     if (mol && mol.is_valid()) {
       const descriptors = JSON.parse(mol.get_descriptors());
-      const json = JSON.parse(mol.get_json());
-      const jsonAtoms = json.molecules[0].atoms;
-      const drawing = drawWithCentres(mol, { width: 640, height: 480, bondLineWidth: 2.6, baseFontSize: 0.62 }, jsonAtoms.length);
+      const canonical = mol.get_smiles();
+      const { atoms, skeleton } = readMolecule(mol);
       result = {
         valid: true,
-        canonical: mol.get_smiles(),
-        formula: formulaParts(jsonAtoms),
-        // One entry per atom in the order of the SMILES, the order explanations use. `viewBox` is the drawing's own.
-        symbols: jsonAtoms.map((atom) => SYMBOLS[(atom.z ?? 6) - 1] ?? "?"),
-        centres: drawing.centres,
-        viewBox: [640, 480],
+        smiles,
+        canonical,
+        formula: formulaParts(atoms),
+        // One entry per atom in the order of the SMILES, the order explanations use.
+        symbols: skeleton.atoms.map((atom) => atom.symbol),
+        skeleton,
         weight: descriptors.amw,
         descriptors: {
           clogp: descriptors.CrippenClogP,
@@ -120,8 +88,7 @@ export function analyse(rdkit, smiles) {
           rings: descriptors.NumRings,
           heavy: descriptors.NumHeavyAtoms,
           fsp3: descriptors.FractionCSP3
-        },
-        svg: tidySvg(drawing.svg)
+        }
       };
     }
   } catch {
@@ -131,6 +98,19 @@ export function analyse(rdkit, smiles) {
   }
   cache.set(key, result);
   return result;
+}
+
+// Whether RDKit can read a SMILES string as a molecule. Cheap: no drawing, no descriptors.
+export function readable(rdkit, smiles) {
+  let mol = null;
+  try {
+    mol = rdkit.get_mol(smiles);
+    return Boolean(mol && mol.is_valid());
+  } catch {
+    return false;
+  } finally {
+    if (mol) mol.delete();
+  }
 }
 
 const thumbCache = new Map();
