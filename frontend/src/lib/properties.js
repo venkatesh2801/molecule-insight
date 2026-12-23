@@ -75,3 +75,21 @@ export function formatValue(key, value) {
   return formatSigned(value, PROPERTIES[key].digits);
 }
 
+
+// ---- Atom explanations ("Why this answer") ----------------------------------------------------------------------
+// `scale` is the share (in the output's unit) that draws a full-size halo. It is the 90th percentile of the
+// absolute atom shares over the held-out test molecules, written by main/scripts/explain_eval.py, so a halo has the
+// same size for a given amount of effect in every molecule.
+export const WHY_OUTPUTS = [
+  { key: "solubility", label: "Solubility" },
+  { key: "logP", label: "Lipophilicity" },
+  { key: "hydration_energy", label: "Hydration" },
+  { key: "toxicity", label: "Toxicity" }
+];
+
+export const WHY_WORDS = {
+  solubility: { name: "solubility", up: "more soluble", down: "less soluble", unit: "log mol/L", digits: 2 },
+  logP: { name: "lipophilicity", up: "more fat-loving", down: "less fat-loving", unit: "logD", digits: 2 },
+  hydration_energy: { name: "hydration energy", up: "hydrated less strongly", down: "hydrated more strongly", unit: "kcal/mol", digits: 1 },
+  toxicity: { name: "toxicity score", up: "more likely to be flagged", down: "less likely to be flagged", unit: "log-odds", digits: 2 }
+};

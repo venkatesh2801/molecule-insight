@@ -4,9 +4,12 @@ import FreeSolvMorph from "../components/audit/FreeSolvMorph";
 import ToxMatrix from "../components/audit/ToxMatrix";
 import FakeVsReal from "../components/audit/FakeVsReal";
 import Waffle from "../components/audit/Waffle";
+import HighlightChecks from "../components/audit/HighlightChecks";
 import Switch from "../components/Switch";
 import audit from "../data/audit.json";
+import explain from "../data/explain.json";
 import { cell, fmt, verdict } from "../lib/evaluation";
+import { formatSigned, toxicity as toxReference } from "../lib/properties";
 
 const REPO = "https://github.com/venkatesh2801/p2pl";
 const pr = (n) => (
@@ -39,8 +42,12 @@ function RowCount({ value }) {
   return <span className="num">{shown.toLocaleString("en-US")}</span>;
 }
 
+const pct = (value) => `${Math.round(100 * value)}%`;
+
 export default function AuditPage() {
   const { overlap } = audit;
+  const hl = explain.checks;
+  const weakestAssay = toxReference.assays.reduce((worst, assay) => (assay.auc_mean < worst.auc_mean ? assay : worst));
   const kept = overlap.aqsoldb - overlap.aqsoldb_rows_matching_esol;
   const [removed, setRemoved] = useState(false);
   const toxScaffoldLoss = verdict("tox21", "scaffold") === "loss";
@@ -53,7 +60,7 @@ export default function AuditPage() {
         <h1>What was wrong with the first version, and the evidence.</h1>
         <p className="prose lede">
           The original project looked fine: a clean interface, plausible numbers, a good-looking score. Auditing it turned up four problems. Each one is shown here with
-          the data behind it, linked to the pull request that fixed it, followed by what is still unresolved.
+          the data behind it, linked to the pull request that fixed it. A fifth section tests the atom highlights that were added later, and the page ends with what is still unresolved.
         </p>
       </header>
 
@@ -154,6 +161,53 @@ export default function AuditPage() {
           </div>
         </section>
 
+        <section className="block" id="highlights" aria-labelledby="hl-title">
+          <div className="block-head">
+            <h2 id="hl-title">The atom highlights were tested before they went on the page</h2>
+            <p className="block-plain">
+              The Predict page can colour each atom by how much it pushes a prediction up or down. Nobody can measure which atoms a neural network really uses, so the highlights were held to checks that can fail,
+              on molecules the models never saw.
+            </p>
+          </div>
+          <div className="block-body">
+            <HighlightChecks />
+            <ul className="findings">
+              <li>
+                <strong>They add up.</strong> The shares of all atoms plus the network&rsquo;s answer for a molecule with no atoms give back the prediction. The largest gap over the held-out molecules is{" "}
+                {fmt(hl.solubility.sum_error.max, 3)} log mol/L for solubility, {fmt(hl.logP.sum_error.max, 3)} logD, {fmt(hl.hydration_energy.sum_error.max, 2)} kcal/mol for hydration energy and{" "}
+                {fmt(hl.toxicity.sum_error.max, 3)} log-odds for the toxicity assays.
+              </li>
+              <li>
+                <strong>They rank atoms like deleting them does.</strong> Take each atom out of the graph in turn and see how far the prediction moves: that order agrees with the highlights at {fmt(hl.solubility.rho_removal.mean, 2)}{" "}
+                for solubility, {fmt(hl.logP.rho_removal.mean, 2)} for lipophilicity, {fmt(hl.hydration_energy.rho_removal.mean, 2)} for hydration energy and {fmt(hl.toxicity.rho_removal.mean, 2)} on average over the
+                12 toxicity assays. With the highlights shuffled inside each molecule it is {formatSigned(hl.solubility.rho_removal_shuffled.mean, 2)}, {formatSigned(hl.logP.rho_removal_shuffled.mean, 2)},{" "}
+                {formatSigned(hl.hydration_energy.rho_removal_shuffled.mean, 2)} and {formatSigned(hl.toxicity.rho_removal_shuffled.mean, 2)}.
+              </li>
+              <li>
+                <strong>The atom they name matters.</strong> Deleting the atom with the highest share lowers the prediction more than deleting a typical atom does in {pct(hl.solubility.top_atom_beats_typical.mean)},{" "}
+                {pct(hl.logP.top_atom_beats_typical.mean)} and {pct(hl.hydration_energy.top_atom_beats_typical.mean)} of molecules (solubility, lipophilicity, hydration energy) and {pct(hl.toxicity.top_atom_beats_typical.low)} to{" "}
+                {pct(hl.toxicity.top_atom_beats_typical.high)} for the toxicity assays. Chance is 50%. Hydration energy is the weakest, and it has the smallest test set, {hl.hydration_energy.rho_removal.n_molecules} molecules.
+              </li>
+              <li>
+                <strong>They come from what the network learned.</strong> Polar atoms (N and O) are credited in the textbook direction, compared with carbon, in {pct(hl.solubility.polar_expected_sign.mean)} of molecules for solubility,{" "}
+                {pct(hl.logP.polar_expected_sign.mean)} for lipophilicity and {pct(hl.hydration_energy.polar_expected_sign.mean)} for hydration energy. A network with the same shape and random weights gets{" "}
+                {pct(hl.solubility.polar_expected_sign_reinit.mean)}, {pct(hl.logP.polar_expected_sign_reinit.mean)} and {pct(hl.hydration_energy.polar_expected_sign_reinit.mean)}, which is chance. The sizes of its shares line up with the trained
+                network&rsquo;s only weakly: {formatSigned(hl.solubility.rho_reinit_abs.mean, 2)}, {formatSigned(hl.logP.rho_reinit_abs.mean, 2)} and {formatSigned(hl.hydration_energy.rho_reinit_abs.mean, 2)} for the three regression
+                outputs, and between {formatSigned(hl.toxicity.rho_reinit_abs.low, 2)} and {formatSigned(hl.toxicity.rho_reinit_abs.high, 2)} across the toxicity assays.
+              </li>
+              <li>
+                <strong>They do not change when the model is trained again.</strong> Models trained with two other seeds on the same split highlight the same atoms: {fmt(hl.solubility.rho_other_seeds.mean, 2)} for solubility,{" "}
+                {fmt(hl.logP.rho_other_seeds.mean, 2)} for lipophilicity, {fmt(hl.hydration_energy.rho_other_seeds.mean, 2)} for hydration energy and {fmt(hl.toxicity.rho_other_seeds.mean, 2)} on average over the toxicity assays.
+              </li>
+            </ul>
+            <p className="block-plain block-caution">
+              What this does not show. Deleting an atom leaves a graph that is not a real molecule, so these checks measure how the models behave, not what the chemistry is. One trained model per dataset was checked, plus the
+              retrained ones. A highlight is faithful to the model even when the model is wrong: the weakest toxicity assay, {weakestAssay.label.toLowerCase()}, has an AUC of {weakestAssay.auc_mean.toFixed(2)}, and its highlights
+              deserve correspondingly less trust. The numbers are in <code>results/explain_faithfulness.md</code>.
+            </p>
+          </div>
+        </section>
+
         <section className="block block-last" aria-labelledby="open-title">
           <div className="block-head">
             <h2 id="open-title">Still open</h2>
@@ -172,6 +226,10 @@ export default function AuditPage() {
               <div>
                 <dt>Uncertainty</dt>
                 <dd>The ensemble spread is a weak error signal and is not calibrated, so the app shows no error bar from it. See the Results page.</dd>
+              </div>
+              <div>
+                <dt>Highlights far from the training data</dt>
+                <dd>The checks use held-out molecules from the same four datasets. Molecules unlike anything the models were trained on, such as very small, charged or metal-containing ones, were not tested separately, and the models are less accurate there.</dd>
               </div>
               {toxScaffoldLoss && (
                 <div>

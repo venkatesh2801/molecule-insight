@@ -52,15 +52,15 @@ class LoadedModel:
 
 
 class ModelBank:
-    """Loads every model once and serialises predictions (they are CPU bound anyway)."""
+    """Loads every model once and serialises predictions and explanations (they are CPU bound anyway)."""
 
     def __init__(self, paths: Dict[str, str]):
         self.paths = dict(paths)
         self.models: Dict[str, LoadedModel] = {}
-        self._lock = threading.Lock()
+        self.lock = threading.Lock()  # also taken by explanations, which are CPU bound too
 
     def load(self) -> "ModelBank":
-        with self._lock:
+        with self.lock:
             for name, path in self.paths.items():
                 if name not in self.models:
                     self.models[name] = LoadedModel(path)
@@ -68,7 +68,7 @@ class ModelBank:
 
     def predict(self, smiles: Sequence[str]) -> Dict[str, np.ndarray]:
         self.load()
-        with self._lock:
+        with self.lock:
             return {name: model.predict(smiles) for name, model in self.models.items()}
 
     def columns(self, name: str):

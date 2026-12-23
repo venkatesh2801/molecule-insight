@@ -914,3 +914,392 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------- Atom explanation ---------- */
+.plate-canvas {
+  position: relative;
+}
+
+.plate-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 2% 3%;
+  pointer-events: none;
+}
+
+.plate-halos {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  mix-blend-mode: multiply;
+}
+
+.halo-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 3.5;
+  pointer-events: none;
+}
+
+.atom-hit {
+  fill: transparent;
+  pointer-events: all;
+  cursor: crosshair;
+}
+
+/* With halos on, element colours step aside so the only colours on the plate are the explanation's. */
+.plate-art path[class^="atom-"][fill] {
+  transition: fill 320ms var(--ease-out);
+}
+
+.plate-stage.is-explained .plate-art path[class^="atom-"][fill] {
+  fill: var(--ink);
+}
+
+.halo-tip {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 2px;
+  width: 210px;
+  padding: 8px 10px 9px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--radius);
+  font-size: var(--t-xs);
+  line-height: 1.35;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 20px));
+  box-shadow: 0 6px 18px rgba(12, 31, 61, 0.22);
+}
+
+.halo-tip.is-below {
+  transform: translate(-50%, 20px);
+}
+
+.halo-tip-atom {
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+
+.halo-tip-atom sub {
+  font-size: 0.7em;
+  line-height: 0;
+  margin-left: 1px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.tip-up {
+  color: #ff8ec6;
+  font-weight: 700;
+}
+
+.tip-down {
+  color: #6fe0cb;
+  font-weight: 700;
+}
+
+/* ---------- Why panel ---------- */
+.why {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+
+.why-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.why-head h2 {
+  font-size: var(--t-xl);
+  font-weight: 700;
+  font-variation-settings: "wdth" 90;
+}
+
+.why-body {
+  overflow: hidden;
+}
+
+.why-inner {
+  padding-top: 6px;
+}
+
+.why-tabs .segmented {
+  gap: 0 4px;
+}
+
+.why-tabs .segment {
+  padding: 8px 10px 11px 0;
+  margin-right: 4px;
+}
+
+.why-tabs .segment-label {
+  font-size: var(--t-sm);
+}
+
+.why-tabs .segment-bar {
+  right: 10px;
+}
+
+.why-assay {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 10px;
+  margin: 4px 0 6px;
+  font-size: var(--t-xs);
+}
+
+.why-assay label {
+  font-weight: 700;
+}
+
+.why-assay select {
+  min-width: 0;
+  padding: 7px 10px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.why-assay select:focus-visible {
+  outline: 2px solid var(--measured);
+  outline-offset: 2px;
+}
+
+.why-assay-note {
+  grid-column: 1 / -1;
+  color: var(--slate);
+}
+
+.why-key {
+  margin: 10px 0 12px;
+  color: var(--slate);
+  font-size: var(--t-xs);
+  line-height: 1.5;
+}
+
+.why-key-up,
+.why-key-down {
+  font-weight: 700;
+}
+
+.why-key-up {
+  color: var(--prediction-deep);
+}
+
+.why-key-down {
+  color: var(--pull-deep);
+}
+
+.why-wait {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0 6px;
+}
+
+.why-wait-bar {
+  height: 14px;
+  background: linear-gradient(90deg, var(--wash), var(--rule), var(--wash));
+  background-size: 200% 100%;
+  border-radius: 2px;
+  animation: why-shimmer 1.2s linear infinite;
+}
+
+.why-wait-bar:nth-child(2) {
+  width: 72%;
+}
+
+.why-wait-bar:nth-child(3) {
+  width: 48%;
+}
+
+@keyframes why-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.why-error {
+  margin-top: 10px;
+  max-width: none;
+}
+
+.ladder {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ladder li {
+  border-top: 1px solid var(--rule);
+}
+
+.ladder li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.ladder-row,
+.ladder-rest {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 66px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 4px;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-size: var(--t-sm);
+}
+
+.ladder-row {
+  transition: background-color 120ms;
+}
+
+.ladder-row:hover,
+.ladder-row.is-hover {
+  background: var(--wash);
+}
+
+.ladder-row:focus-visible {
+  outline: 2px solid var(--measured);
+  outline-offset: -2px;
+}
+
+.ladder-rest {
+  color: var(--slate);
+}
+
+.ladder-atom {
+  font-weight: 700;
+}
+
+.ladder-atom sub {
+  font-size: 0.7em;
+  line-height: 0;
+  margin-left: 1px;
+  color: var(--slate);
+  font-weight: 600;
+}
+
+.ladder-rest .ladder-atom {
+  font-weight: 600;
+  font-size: var(--t-xs);
+}
+
+.ladder-track {
+  position: relative;
+  height: 10px;
+}
+
+.ladder-axis {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 1px;
+  background: var(--slate-soft);
+}
+
+.ladder-fill {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 1px;
+}
+
+.ladder-fill.is-up {
+  left: 50%;
+  background: var(--prediction);
+}
+
+.ladder-fill.is-down {
+  right: 50%;
+  background: var(--pull);
+}
+
+.ladder-rest .ladder-fill {
+  opacity: 0.45;
+}
+
+.ladder-value {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.why-sum {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  font-size: var(--t-sm);
+}
+
+.why-sum dt {
+  color: var(--slate);
+  font-size: var(--t-xs);
+}
+
+.why-sum dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.why-unit {
+  color: var(--slate);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.why-details {
+  margin-top: 12px;
+  color: var(--slate);
+  font-size: var(--t-xs);
+  line-height: 1.55;
+}
+
+.why-details summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.why-details summary:focus-visible {
+  outline: 2px solid var(--measured);
+  outline-offset: 3px;
+}
+
+.why-details p {
+  margin-top: 8px;
+}
+
+.why-caution {
+  padding-left: 10px;
+  border-left: 3px solid var(--caution);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .why-wait-bar {
+    animation: none;
+  }
+}
+
+.readout-why {
+  margin-top: 10px;
+}

@@ -60,6 +60,30 @@ Source: [`results/uncertainty.md`](results/uncertainty.md). Regression sets, 5 C
   (ESOL, random split), 0.92 vs 0.55 (Lipophilicity, random) and 0.83 vs 0.59 (AqSolDB to ESOL, n=1,128).
   Low similarity to the training set (max Tanimoto) flags error about as well, with one model and no ensemble.
 
+**Atom highlights: do they say something true about the model?**
+Source: [`results/explain_faithfulness.md`](results/explain_faithfulness.md). The Predict page and `POST /api/explain` split each
+prediction over the atoms with integrated gradients on the model's inputs (`main/scripts/explain.py`). The atom shares plus the
+output for an all-zero graph add up to the prediction (largest gap 0.005 log mol/L, 0.007 logD, 0.06 kcal/mol and 0.036 log-odds).
+There is no ground truth for which atoms a network uses, so the shares are held to checks that can fail. Held-out test molecules of the
+seed-0 random split, one served model per dataset plus two models retrained with other seeds; Spearman correlations are taken inside
+each molecule and averaged over molecules (Tox21: mean over its 12 assays, range in brackets).
+
+| Output (held-out molecules) | Highlights vs deleting each atom | Same, shuffled | Sizes vs an untrained network | Retrained seeds | Top atom beats a typical atom |
+| --- | --- | --- | --- | --- | --- |
+| Solubility, ESOL (113) | 0.69 | 0.02 | -0.01 | 0.89 | 96% |
+| Lipophilicity, logD (420) | 0.71 | 0.00 | 0.03 | 0.85 | 84% |
+| Hydration energy, FreeSolv (61) | 0.53 | 0.00 | 0.17 | 0.86 | 67% |
+| Toxicity, Tox21 (12 assays) (781) | 0.78 (0.76 to 0.80) | 0.00 (-0.01 to 0.00) | -0.03 (-0.22 to 0.26) | 0.85 (0.83 to 0.88) | 94% (93% to 96%) |
+
+- Deleting an atom and re-running the model orders a molecule's atoms like the highlights do (0.53 to 0.78); the same highlights
+  shuffled give 0.00. Models retrained with other seeds highlight the same atoms (0.85 to 0.89).
+- Polar atoms (N, O) are credited in the textbook direction compared with carbon in 99%, 100% and 100% of molecules (solubility,
+  lipophilicity, hydration energy). A network of the same shape with random weights gets 48%, 50% and 57%, which is chance.
+- The weakest case is FreeSolv, with 61 checkable test molecules: the highest-share atom beats a typical atom in 67% of them.
+- What it does not show: deleting an atom leaves a graph that is not a real molecule, so these are checks of the model's behaviour,
+  not of chemistry, and a highlight is faithful to a weak model as well (the weakest Tox21 assay, NR-ER, has a ROC-AUC of
+  0.72 +/- 0.02 over 5 seeds on the random split).
+
 ## Pipeline bugs found and fixed
 
 Details in [`results/step1_data_fix.md`](results/step1_data_fix.md).
@@ -92,6 +116,8 @@ python main/scripts/cross_dataset.py       # AqSolDB -> ESOL: ~40 min
 python main/scripts/cross_dataset_similarity.py
 python main/scripts/uncertainty.py --train-missing   # ensemble analysis: ~15 min after the two runs above
 python main/scripts/train_api_models.py    # builds the 4 models the API serves: ~5 min
+python main/scripts/explain_eval.py --extra-seeds 2   # checks the atom highlights; trains 8 more models: ~35 min
+python main/scripts/export_frontend_data.py --examples  # refresh the JSON the front end reads (needs the models)
 python -m pytest -q tests                  # no PyTorch needed (see requirements-ci.txt)
 ```
 
@@ -116,8 +142,10 @@ saved example predictions, which needs the trained models). Tests that load the 
 | `main/scripts/uncertainty.py` | ensemble spread and similarity vs real error |
 | `main/scripts/predict_esol_logp.py` | inference used by the API (formats the response) |
 | `main/scripts/model_bank.py` | loads the four checkpoints once and predicts in-process |
+| `main/scripts/explain.py` | per-atom explanations: integrated gradients on the model inputs |
+| `main/scripts/explain_eval.py` | the checks the explanations must pass (deleting atoms, shuffled and untrained controls, retrained models) |
 | `main/scripts/export_frontend_data.py` | writes the JSON the Results and Audit pages draw from |
-| `main/app.py` | Flask API: `GET /health`, `POST /api/predict` |
+| `main/app.py` | Flask API: `GET /health`, `POST /api/predict`, `POST /api/explain` |
 | `frontend/` | React + Vite app: Predict, Results and Audit pages |
 | `tests/` | data sanity, split properties, API failure behaviour, connectivity keys, batch-size checks for inference |
 | `results/` | all result tables and per-run CSVs |
@@ -126,6 +154,8 @@ saved example predictions, which needs the trained models). Tests that load the 
 
 - Models are untuned (default Chemprop, 30 epochs, one architecture). Rankings could change with tuning.
 - Test sets are small for FreeSolv (65) and ESOL (113); one scaffold split is one draw of a scaffold split.
-- No explainability yet, despite the front end's wording; the "explanation" field in API responses is plain RDKit descriptors.
+- The atom highlights show what the model reacts to, not proven chemistry, and they are checked on one trained model per
+  dataset (plus two retrained ones). The `explanation` field of `/api/predict` is still plain RDKit descriptors; the atom
+  shares come from `/api/explain`.
 - The API serves single models trained on a seed-0 random split and returns no uncertainty; the analysis above shows that raw
   ensemble spread would not be a trustworthy error bar.

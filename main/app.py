@@ -45,6 +45,21 @@ def _load_model_predictor() -> tuple[Optional[Callable], Optional[str]]:
 MODEL_PREDICTOR, MODEL_LOAD_ERROR = _load_model_predictor()
 
 
+def _load_model_explainer() -> Optional[Callable]:
+    """The per-atom explanation function, only when the models themselves loaded."""
+    if MODEL_PREDICTOR is None:
+        return None
+    try:
+        from predict_esol_logp import explain as model_explain  # type: ignore
+    except Exception:  # noqa: BLE001 - explanations are optional, predictions still work without them
+        app.logger.exception("Atom explanations are unavailable")
+        return None
+    return model_explain
+
+
+MODEL_EXPLAINER = _load_model_explainer()
+
+
 @app.get("/health")
 def health():
     ready = MODEL_PREDICTOR is not None
@@ -98,6 +113,34 @@ def predict_api():
         return jsonify({"error": "prediction_failed", "detail": "Model returned an unexpected result."}), 500
 
     return jsonify(result)
+
+
+@app.post("/api/explain")
+def explain_api():
+    """How much each atom of one molecule moves each prediction. Body: {"smiles": "CCO"}."""
+    payload = request.get_json(silent=True) or {}
+    smiles = payload.get("smiles")
+    if not isinstance(smiles, str) or not smiles.strip():
+        return jsonify({"error": "invalid_request", "detail": "Field 'smiles' must be one SMILES string."}), 400
+
+    if MODEL_PREDICTOR is None or MODEL_EXPLAINER is None:
+        return (
+            jsonify(
+                {
+                    "error": "model_unavailable",
+                    "detail": MODEL_LOAD_ERROR or "Atom explanations could not be loaded.",
+                }
+            ),
+            503,
+        )
+
+    try:
+        return jsonify(MODEL_EXPLAINER(smiles.strip()))
+    except ValueError as exc:  # a molecule the explainer refuses: unreadable, or too large
+        return jsonify({"error": getattr(exc, "code", "invalid_smiles"), "detail": str(exc)}), 400
+    except Exception as exc:  # noqa: BLE001 - surface the failure to the caller
+        app.logger.exception("Explanation failed")
+        return jsonify({"error": "explanation_failed", "detail": f"{type(exc).__name__}: {exc}"}), 500
 
 
 if __name__ == "__main__":
