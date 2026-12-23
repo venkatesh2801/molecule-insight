@@ -45,6 +45,17 @@ All 1,128 ESOL molecules are also in AqSolDB (matched on InChIKey connectivity),
 on ESOL without removing them tests memorisation: it halves the random forest's error. Error also grows for ESOL molecules
 far from the training set ([`results/cross_dataset_similarity.md`](results/cross_dataset_similarity.md)).
 
+**Uncertainty: does a 5-model ensemble tell you when to distrust a prediction?**
+Source: [`results/uncertainty.md`](results/uncertainty.md). Regression sets, 5 Chemprop models per setting (seeds only), test sets as above.
+
+- Ensembling barely helps accuracy: 1-3% lower RMSE than a single model.
+- The ensemble standard deviation is a weak error predictor: Spearman correlation with absolute error is 0.02 to 0.21
+  (the 95% bootstrap interval includes 0 for FreeSolv and for ESOL scaffold). It is **not** a calibrated error bar:
+  mean +/- 1.96 sd covers only 20-46% of true values, not 95%.
+- As a coarse flag it does separate easy from hard molecules: the 20% with the highest ensemble sd have RMSE 0.82 vs 0.62
+  (ESOL, random split), 0.92 vs 0.55 (Lipophilicity, random) and 0.83 vs 0.59 (AqSolDB to ESOL, n=1,128).
+  Low similarity to the training set (max Tanimoto) flags error about as well, with one model and no ensemble.
+
 ## Pipeline bugs found and fixed
 
 Details in [`results/step1_data_fix.md`](results/step1_data_fix.md).
@@ -70,6 +81,7 @@ python main/scripts/download_aqsoldb.py    # AqSolDB (MIT licence)
 python main/scripts/run_eval.py            # full sweep: ~1.5 h on 4 CPU cores
 python main/scripts/cross_dataset.py       # AqSolDB -> ESOL: ~40 min
 python main/scripts/cross_dataset_similarity.py
+python main/scripts/uncertainty.py --train-missing   # ensemble analysis: ~15 min after the two runs above
 python main/scripts/train_api_models.py    # builds the 4 models the API serves: ~5 min
 python -m pytest -q tests                  # no PyTorch needed (see requirements-ci.txt)
 ```
@@ -84,6 +96,7 @@ Run the API with `python main/app.py` (port 8001; `/health` reports whether the 
 | `main/scripts/datasets.py` | dataset registry, cleaning, random and Bemis-Murcko scaffold splits |
 | `main/scripts/run_eval.py` | Chemprop vs random forest vs mean, many splits and seeds |
 | `main/scripts/cross_dataset*.py` | AqSolDB to ESOL experiment and similarity analysis |
+| `main/scripts/uncertainty.py` | ensemble spread and similarity vs real error |
 | `main/scripts/predict_esol_logp.py` | inference used by the API |
 | `main/app.py` | Flask API: `GET /health`, `POST /api/predict` |
 | `tests/` | data sanity, split properties, API failure behaviour, connectivity keys |
@@ -94,4 +107,5 @@ Run the API with `python main/app.py` (port 8001; `/health` reports whether the 
 - Models are untuned (default Chemprop, 30 epochs, one architecture). Rankings could change with tuning.
 - Test sets are small for FreeSolv (65) and ESOL (113); one scaffold split is one draw of a scaffold split.
 - No explainability yet, despite the front end's wording; the "explanation" field in API responses is plain RDKit descriptors.
-- The API serves models trained on a seed-0 random split, with no uncertainty estimate.
+- The API serves single models trained on a seed-0 random split and returns no uncertainty; the analysis above shows that raw
+  ensemble spread would not be a trustworthy error bar.
