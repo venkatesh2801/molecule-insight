@@ -6,6 +6,15 @@ import os
 from rdkit import Chem
 from rdkit.Chem import Descriptors
 
+# Paths are relative to the repository root (the directory the API runs from).
+MODEL_PATHS = {
+    "solubility": "main/models/esol_model/fold_0/model_0/model_v2.pt",
+    "logP": "main/models/lipophilicity_model/fold_0/model_0/model_v2.pt",
+    "hydration_energy": "main/models/freesolv_model/fold_0/model_0/model_v2.pt",
+    "toxicity": "main/models/tox21_model/fold_0/model_0/model_v2.pt",
+}
+
+
 def valid_smiles(s):
     return Chem.MolFromSmiles(s) is not None
 
@@ -43,12 +52,7 @@ def predict(smiles_list):
     df = pd.DataFrame({"smiles": smiles_list})
     df.to_csv("temp_smiles.csv", index=False)
 
-    models = {
-        "solubility": "main/models/esol_model/fold_0/model_0/model_v2.pt",
-        "logP": "main/models/lipophilicity_model/fold_0/model_0/model_v2.pt",
-        "hydration_energy": "main/models/freesolv_model/fold_0/model_0/model_v2.pt",
-        "toxicity": "main/models/tox21_model/fold_0/model_0/model_v2.pt"
-    }
+    models = MODEL_PATHS
 
     preds = {}
 

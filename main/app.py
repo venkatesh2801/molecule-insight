@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Dict, List
 import os
 import sys
+from typing import Callable, Dict, Optional
 
 from flask import Flask, jsonify, request
 
@@ -10,63 +10,43 @@ from flask import Flask, jsonify, request
 app = Flask(__name__)
 
 
-def _local_predict(smiles_list: List[str]) -> Dict[str, dict]:
-    """Fallback predictor so backend stays available without heavy ML deps."""
-    output: Dict[str, dict] = {}
-    for smi in smiles_list:
-        text = (smi or "").strip()
-        if not text:
-            continue
+def _load_model_predictor() -> tuple[Optional[Callable], Optional[str]]:
+    """Import the real model predictor.
 
-        length = len(text)
-        aromatic = text.count("c")
-        oxygen = text.count("O")
-
-        log_p = round(0.4 * length + aromatic * 0.25, 3)
-        solubility = round(1.8 - log_p * 0.55 - oxygen * 0.05, 3)
-        hydration = round(-2.5 - oxygen * 0.6 + aromatic * 0.2, 3)
-
-        output[text] = {
-            "solubility": solubility,
-            "logP": log_p,
-            "hydration_energy": hydration,
-            "toxicity": {
-                "NR_AR": {"probability": round(min(0.95, 0.08 * length), 3)},
-                "SR_MMP": {"probability": round(min(0.95, 0.05 * aromatic + 0.1), 3)},
-            },
-            "explanation": {
-                "LengthProxy": length,
-                "AromaticCountProxy": aromatic,
-                "OxygenCountProxy": oxygen,
-            },
-        }
-
-    return output
-
-
-def _load_model_predictor():
-    """
-    Try loading the existing model script if dependencies are available.
-    Falls back to local prediction when unavailable.
+    Returns (predictor, error). If the import fails, predictor is None and
+    error says why. There is deliberately no fallback predictor: the API must
+    never return numbers that did not come from a trained model.
     """
     scripts_dir = os.path.join(os.path.dirname(__file__), "scripts")
     if scripts_dir not in sys.path:
         sys.path.append(scripts_dir)
 
     try:
+        from predict_esol_logp import MODEL_PATHS  # type: ignore
         from predict_esol_logp import predict as model_predict  # type: ignore
+    except Exception as exc:  # noqa: BLE001 - report any import failure
+        return None, f"{type(exc).__name__}: {exc}"
 
-        return model_predict
-    except Exception:
-        return None
+    missing = [name for name, path in MODEL_PATHS.items() if not os.path.exists(path)]
+    if missing:
+        return None, f"Model checkpoints not found for: {', '.join(missing)}"
+
+    return model_predict, None
 
 
-MODEL_PREDICTOR = _load_model_predictor()
+MODEL_PREDICTOR, MODEL_LOAD_ERROR = _load_model_predictor()
 
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "ok", "model_backend": bool(MODEL_PREDICTOR)})
+    ready = MODEL_PREDICTOR is not None
+    body: Dict[str, object] = {
+        "status": "ok" if ready else "unavailable",
+        "model_backend": ready,
+    }
+    if not ready:
+        body["detail"] = MODEL_LOAD_ERROR
+    return jsonify(body), (200 if ready else 503)
 
 
 @app.post("/api/predict")
@@ -81,16 +61,35 @@ def predict_api():
     if not clean_smiles:
         return jsonify({})
 
-    if MODEL_PREDICTOR is not None:
-        try:
-            result = MODEL_PREDICTOR(clean_smiles)
-            if isinstance(result, dict):
-                return jsonify(result)
-        except Exception:
-            # If model pipeline fails at runtime, keep API responsive.
-            pass
+    if MODEL_PREDICTOR is None:
+        return (
+            jsonify(
+                {
+                    "error": "model_unavailable",
+                    "detail": MODEL_LOAD_ERROR,
+                }
+            ),
+            503,
+        )
 
-    return jsonify(_local_predict(clean_smiles))
+    try:
+        result = MODEL_PREDICTOR(clean_smiles)
+    except Exception as exc:  # noqa: BLE001 - surface the failure to the caller
+        app.logger.exception("Model prediction failed")
+        return (
+            jsonify(
+                {
+                    "error": "prediction_failed",
+                    "detail": f"{type(exc).__name__}: {exc}",
+                }
+            ),
+            500,
+        )
+
+    if not isinstance(result, dict):
+        return jsonify({"error": "prediction_failed", "detail": "Model returned an unexpected result."}), 500
+
+    return jsonify(result)
 
 
 if __name__ == "__main__":
