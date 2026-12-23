@@ -19,7 +19,7 @@ export default function Logo({ size = 26 }) {
         strokeLinejoin="round"
       />
       <circle cx="14" cy="14" r="5.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="14" cy="2.5" r="3.1" fill="var(--prediction)" />
+      <circle cx="14" cy="2.5" r="3.1" fill="var(--model)" />
     </motion.svg>
   );
 }

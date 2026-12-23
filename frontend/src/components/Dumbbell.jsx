@@ -15,13 +15,16 @@ function Seed({ value, sx, origin, delay, y, color }) {
   return <motion.circle cx={cx} cy={y} r={3.3} fill={color} fillOpacity={0.55} />;
 }
 
+// One row: the mean of series A as a filled dot, the mean of series B (when there is one) as a ring, the seeds around them.
 function RowPlot({ row, sx, width, domain, ticks, reference, showSeeds, index }) {
   const origin = domain[0];
   const delay = index * 70;
+  const hasB = Boolean(row.b);
+  const b = row.b || row.a;
   const aMean = useSprung(row.a.mean, { from: origin, delay });
-  const bMean = useSprung(row.b.mean, { from: origin, delay: delay + 90 });
+  const bMean = useSprung(b.mean, { from: origin, delay: delay + 90 });
   const aSd = useSprung(row.a.sd, { from: 0, delay });
-  const bSd = useSprung(row.b.sd, { from: 0, delay: delay + 90 });
+  const bSd = useSprung(b.sd, { from: 0, delay: delay + 90 });
 
   const ax = useTransform(aMean, (d) => sx(d));
   const bx = useTransform(bMean, (d) => sx(d));
@@ -39,23 +42,24 @@ function RowPlot({ row, sx, width, domain, ticks, reference, showSeeds, index })
       {reference && <line className="db-reference" x1={sx(reference.value)} x2={sx(reference.value)} y1={4} y2={ROW_H - 4} />}
       <line className="db-baseline" x1={sx(domain[0])} x2={sx(domain[1])} y1={MID} y2={MID} />
 
-      <motion.line x1={ax} x2={bx} y1={MID} y2={MID} stroke={color} strokeOpacity={0.24} strokeWidth={12} strokeLinecap="round" />
+      {hasB && <motion.line x1={ax} x2={bx} y1={MID} y2={MID} stroke={color} strokeOpacity={0.24} strokeWidth={12} strokeLinecap="round" />}
 
       <g className={`db-seeds ${showSeeds ? "" : "is-hidden"}`}>
         {row.a.values.map((v, i) => (
           <Seed key={`a${i}`} value={v} sx={sx} origin={origin} delay={delay + i * 25} y={MID + JITTER[i % JITTER.length]} color={color} />
         ))}
-        {row.b.values.map((v, i) => (
-          <Seed key={`b${i}`} value={v} sx={sx} origin={origin} delay={delay + 90 + i * 25} y={MID + JITTER[(i + 3) % JITTER.length]} color={color} />
-        ))}
+        {hasB &&
+          row.b.values.map((v, i) => (
+            <Seed key={`b${i}`} value={v} sx={sx} origin={origin} delay={delay + 90 + i * 25} y={MID + JITTER[(i + 3) % JITTER.length]} color={color} />
+          ))}
       </g>
 
       {/* seed-to-seed spread: one sample standard deviation either side of the mean */}
       <motion.line x1={aLo} x2={aHi} y1={MID} y2={MID} stroke={color} strokeWidth={2} />
-      <motion.line x1={bLo} x2={bHi} y1={MID} y2={MID} stroke={color} strokeWidth={2} />
+      {hasB && <motion.line x1={bLo} x2={bHi} y1={MID} y2={MID} stroke={color} strokeWidth={2} />}
 
       <motion.circle cx={ax} cy={MID} r={8} fill={color} stroke="var(--bench)" strokeWidth={2.5} />
-      <motion.circle cx={bx} cy={MID} r={7.5} fill="var(--bench)" stroke={color} strokeWidth={3.2} />
+      {hasB && <motion.circle cx={bx} cy={MID} r={7.5} fill="var(--bench)" stroke={color} strokeWidth={3.2} />}
     </svg>
   );
 }
@@ -86,6 +90,7 @@ function Axis({ sx, width, domain, ticks, unit, reference }) {
   );
 }
 
+// Rows of dots on one shared axis. With `seriesB` it compares two settings per row; without, it shows one.
 export default function Dumbbell({ rows, seriesA, seriesB, domain, unit, digits, reference, showSeeds }) {
   const [plotRef, width] = useWidth(520);
   const [hover, setHover] = useState(null);
@@ -100,15 +105,20 @@ export default function Dumbbell({ rows, seriesA, seriesB, domain, unit, digits,
           <i className="glyph glyph-filled" aria-hidden="true" />
           {seriesA.label}
         </li>
-        <li>
-          <i className="glyph glyph-ring" aria-hidden="true" />
-          {seriesB.label}
-        </li>
+        {seriesB && (
+          <li>
+            <i className="glyph glyph-ring" aria-hidden="true" />
+            {seriesB.label}
+          </li>
+        )}
         <li>
           <i className="glyph glyph-seed" aria-hidden="true" />
-          One dot per seed
+          One seed
         </li>
-        <li>Bars are one standard deviation across seeds</li>
+        <li>
+          <i className="glyph glyph-sd" aria-hidden="true" />
+          &plusmn;1 standard deviation
+        </li>
       </ul>
 
       <AnimatePresence initial={false}>
@@ -135,12 +145,15 @@ export default function Dumbbell({ rows, seriesA, seriesB, domain, unit, digits,
                   <i className="glyph glyph-filled" style={{ "--c": row.color }} aria-hidden="true" />
                   <b className="num">{fmt(row.a.mean)}</b> <span className="pm">&plusmn; {fmt(row.a.sd)}</span>
                 </span>
-                <span>
-                  <i className="glyph glyph-ring" style={{ "--c": row.color }} aria-hidden="true" />
-                  <b className="num">{fmt(row.b.mean)}</b> <span className="pm">&plusmn; {fmt(row.b.sd)}</span>
-                </span>
+                {row.b && (
+                  <span>
+                    <i className="glyph glyph-ring" style={{ "--c": row.color }} aria-hidden="true" />
+                    <b className="num">{fmt(row.b.mean)}</b> <span className="pm">&plusmn; {fmt(row.b.sd)}</span>
+                  </span>
+                )}
                 <span className="sr-only">
-                  {seriesA.label} then {seriesB.label}, {row.a.n} seeds
+                  {seriesA.label}
+                  {seriesB ? ` then ${seriesB.label}` : ""}, {row.a.n} seeds
                 </span>
               </div>
             </div>

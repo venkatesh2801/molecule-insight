@@ -15,8 +15,8 @@ const HIST_TOP = 48;
 const BASE = 100;
 
 /**
- * One property drawn as a ruler. The blue silhouette is the measured data the model learned from.
- * The magenta pin is the model's answer, with its typical error as whiskers.
+ * One property drawn as a ruler. The grey silhouette is the measured data the model learned from.
+ * The cobalt pin is the model's answer, with its typical error as whiskers.
  * `spring` is a motion value in data units that the parent animates and shares with the number.
  */
 export default function Strip({ propKey, value, spring }) {

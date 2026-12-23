@@ -41,7 +41,7 @@ button {
 }
 
 a {
-  color: var(--measured-deep);
+  color: var(--model-deep);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
@@ -55,12 +55,12 @@ code {
 }
 
 ::selection {
-  background: var(--prediction-wash);
+  background: var(--model-wash);
   color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--measured);
+  outline: 2px solid var(--model);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -86,6 +86,30 @@ code {
 
 .num {
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The same page heading on every page. */
+.intro h1,
+.page-head h1 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  font-variation-settings: "wdth" 78;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.page-head {
+  padding: clamp(24px, 3.4vw, 40px) 0 clamp(20px, 2.6vw, 28px);
+}
+
+.page-head .lede {
+  max-width: 76ch;
+  margin-top: 10px;
+  color: var(--slate);
+  font-family: var(--font-text);
+  font-size: var(--t-lg);
+  line-height: 1.5;
 }
 
 .prose {
