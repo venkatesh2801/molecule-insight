@@ -90,8 +90,9 @@ def process_tox21():
     # Remove rows where ALL targets are NaN
     df = df.dropna(how="all", subset=target_cols)
 
-    # Fill missing values (important)
-    df[target_cols] = df[target_cols].fillna(0)
+    # NOTE: do NOT fillna(0). An empty cell means "assay not run", not
+    # "non-toxic". Chemprop reads blank cells as missing and masks them in
+    # the loss.
 
     # Validate SMILES
     df = df[df["smiles"].apply(valid_smiles)]
@@ -117,5 +118,5 @@ if __name__ == "__main__":
     #process_regression("lipophilicity", "exp")
 
     # NEW
-    process_regression("freesolv", "y", rename_target="hydration_energy")
+    process_regression("freesolv", "hydration_energy")
     process_tox21()
