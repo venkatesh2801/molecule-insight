@@ -7,6 +7,9 @@ frontend/src/data/. Run from the repository root:
     python main/scripts/export_frontend_data.py --examples   # also run the trained models on the
                                                              # example molecules (needs model files)
 
+The atom-explanation numbers (explain.json) come from results/explain_faithfulness.csv, which
+main/scripts/explain_eval.py writes.
+
 Per-assay Tox21 AUCs come from results/tox21_per_task_auc.csv. If runs/eval/ from run_eval.py is
 present they are recomputed and that file is rewritten.
 """
@@ -188,12 +191,60 @@ def audit():
 
 
 def examples():
-    from predict_esol_logp import predict  # noqa: E402
+    from predict_esol_logp import explain, predict  # noqa: E402
 
     preds = predict([s for _, s in EXAMPLES])
     return {"generated": pd.Timestamp.now().strftime("%Y-%m-%d"),
             "note": "Saved output of the trained models (seed-0 random split), used only when the API is offline.",
-            "molecules": [{"name": n, "smiles": s, "prediction": preds.get(s)} for n, s in EXAMPLES]}
+            "molecules": [{"name": n, "smiles": s, "prediction": preds.get(s), "explanation": explain(s)} for n, s in EXAMPLES]}
+
+
+EXPLAIN_CSV = os.path.join("results", "explain_faithfulness.csv")
+EXPLAIN_DATASET = {"solubility": "esol", "logP": "lipophilicity", "hydration_energy": "freesolv", "toxicity": "tox21"}
+
+
+def explain_checks():
+    """Faithfulness numbers of the atom explanations (results/explain_faithfulness.csv) for the Audit page,
+    and the share that draws a full-size halo on the Predict page."""
+    if not os.path.exists(EXPLAIN_CSV):
+        print(f"{EXPLAIN_CSV} not found: run main/scripts/explain_eval.py first; explain.json not written")
+        return None
+    frame = pd.read_csv(EXPLAIN_CSV)
+
+    def stat(dataset, check):
+        sel = frame[(frame["dataset"] == dataset) & (frame["check"] == check)]
+        if sel.empty:
+            return None
+        n_out = len(sel)
+        return {
+            "outputs": int(n_out),
+            "n_molecules": int(sel["n_molecules"].min()),
+            "mean": r(sel["value"].mean(), 6),
+            "low": r(sel["value"].min(), 6),
+            "high": r(sel["value"].max(), 6),
+            "ci_low": r(sel["ci_low"].mean(), 6),
+            "ci_high": r(sel["ci_high"].mean(), 6),
+            "unit": str(sel["unit"].iloc[0]),
+        }
+
+    checks = {}
+    for name, dataset in EXPLAIN_DATASET.items():
+        entry = {"dataset": dataset}
+        for check in ("rho_removal", "rho_removal_shuffled", "rho_reinit_abs", "top_atom_beats_typical", "bottom_atom_beats_typical",
+                      "top_atom_delta", "bottom_atom_delta", "typical_atom_delta", "polar_minus_carbon", "polar_expected_sign",
+                      "polar_expected_sign_reinit", "rho_other_seeds"):
+            got = stat(dataset, check)
+            if got:
+                entry[check] = got
+        sums = frame[(frame["dataset"] == dataset) & (frame["check"] == "sum_error_max")]
+        entry["sum_error"] = {"max": r(sums["value"].max(), 6), "median": r(sums["ci_low"].median(), 6), "p95": r(sums["ci_high"].max(), 6), "unit": str(sums["unit"].iloc[0])}
+        checks[name] = entry
+
+    scale = {}
+    for name, dataset in EXPLAIN_DATASET.items():
+        sel = frame[(frame["dataset"] == dataset) & (frame["check"] == "share_p90")]
+        scale[name] = r(sel["value"].median(), 3)
+    return {"generated": pd.Timestamp.now().strftime("%Y-%m-%d"), "method": "integrated gradients on the model inputs", "scale": scale, "checks": checks}
 
 
 def main():
@@ -204,6 +255,9 @@ def main():
     write("evaluation.json", evaluation_json)
     write("reference.json", reference(ev))
     write("audit.json", audit())
+    checks = explain_checks()
+    if checks:
+        write("explain.json", checks)
     if args.examples:
         write("examples.json", examples())
 

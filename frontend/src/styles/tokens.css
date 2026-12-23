@@ -11,13 +11,18 @@
   --slate-soft: #7d8aa0;
 
   /* Colour grammar: magenta is the model's answer, blue is what was measured,
-     amber is a warning. They are never used for anything else. */
+     amber is a warning. They are never used for anything else. The one extra
+     colour is green, which only ever means "pulls the prediction down" in the
+     atom explanation, where magenta means "pushes it up". */
   --prediction: #d6177a;
   --prediction-deep: #b40f64;
   --prediction-wash: #fbe4f0;
   --measured: #2457d6;
   --measured-deep: #1a3fa3;
   --measured-wash: #dfe8fb;
+  --pull: #0e9a86;
+  --pull-deep: #087060;
+  --pull-wash: #d9f2ec;
   --caution: #d98e04;
   --caution-ink: #8a5a00;
   --caution-wash: #fdf0d2;

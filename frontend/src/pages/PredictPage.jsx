@@ -6,9 +6,11 @@ import Readout from "../components/Readout";
 import ToxList from "../components/ToxList";
 import Descriptors from "../components/Descriptors";
 import CompareTable from "../components/CompareTable";
+import WhyPanel, { pickShares, scaleFor, topAssay } from "../components/WhyPanel";
 import { ApiError, predict } from "../lib/api";
+import { useExplanation } from "../lib/useExplanation";
 import { analyse, loadRDKit, thumbnail } from "../lib/rdkit";
-import { PROPERTY_ORDER } from "../lib/properties";
+import { PROPERTY_ORDER, WHY_WORDS } from "../lib/properties";
 import examples from "../data/examples.json";
 
 const DEFAULT_SMILES = "CC(C)(c1ccc(O)cc1)c1ccc(O)cc1";
@@ -73,10 +75,12 @@ export default function PredictPage() {
   const [text, setText] = useState(() => params.get("smiles") || DEFAULT_SMILES);
   const [engine, setEngine] = useState(null);
   const [selected, setSelected] = useState(0);
+  const [why, setWhy] = useState({ on: true, choice: { output: "solubility", assay: null }, hover: null });
   const [run, setRun] = useState({ status: "idle", results: {}, source: "live", error: null });
   const sequence = useRef(0);
   const booted = useRef(false);
   const textarea = useRef(null);
+  const plateRef = useRef(null);
 
   useEffect(() => {
     let alive = true;
@@ -167,9 +171,35 @@ export default function PredictPage() {
     submit(molecule.smiles);
   };
 
+  // From a result card: switch the molecule plate to that property and bring it into view.
+  const showWhy = useCallback((choice) => {
+    setWhy((current) => ({ ...current, on: true, choice, hover: null }));
+    requestAnimationFrame(() => plateRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }, []);
+
   const line = lines[index];
   const result = line ? run.results[line] : undefined;
   const pending = run.status === "loading";
+
+  // Which atoms moved the answer: asked of the API for the molecule on show, or read from the saved examples when offline.
+  // A saved explanation lists atoms in the order of the SMILES it was made from, so it is used only for that exact string.
+  const savedExample = run.source === "saved" && analysis?.valid ? savedByCanonical.get(analysis.canonical) : null;
+  const savedExplanation = savedExample && savedExample.smiles === line ? savedExample.explanation ?? null : null;
+  const explanation = useExplanation(line, why.on && run.status === "done" && Boolean(result) && Boolean(analysis?.valid), savedExplanation);
+  const explained = explanation.data;
+  const mismatch = Boolean(explained && analysis?.valid && (explained.atoms.length !== analysis.symbols.length || explained.atoms.some((symbol, i) => symbol !== analysis.symbols[i])));
+  const choice = { ...why.choice, assay: why.choice.assay ?? topAssay(explained) };
+  const picked = explained && !mismatch ? pickShares(explained, choice) : null;
+  const plateWhy =
+    why.on && picked
+      ? {
+          shares: picked.contributions,
+          scale: scaleFor(choice.output),
+          words: WHY_WORDS[choice.output],
+          hover: why.hover,
+          onHover: (atom) => setWhy((current) => ({ ...current, hover: atom }))
+        }
+      : null;
   const loading = useDelayedFlag(pending, 180);
   const unreadable = analyses.filter((a) => !a.valid).length;
 
@@ -247,7 +277,21 @@ export default function PredictPage() {
         </div>
 
         <div className="hero-plate">
-          <MoleculePlate analysis={analysis} engineReady={Boolean(engine)} name={nameOf(index)} hasText={Boolean(lines.length)} loading={loading} />
+          <div ref={plateRef}>
+            <MoleculePlate analysis={analysis} engineReady={Boolean(engine)} name={nameOf(index)} hasText={Boolean(lines.length)} loading={loading} why={plateWhy} />
+          </div>
+          {result && analysis?.valid && (
+            <WhyPanel
+              state={explanation}
+              choice={choice}
+              onChoice={(next) => setWhy((current) => ({ ...current, choice: next, hover: null }))}
+              on={why.on}
+              onToggle={(on) => setWhy((current) => ({ ...current, on, hover: null }))}
+              hover={why.hover}
+              onHover={(atom) => setWhy((current) => ({ ...current, hover: atom }))}
+              mismatch={mismatch}
+            />
+          )}
           <Descriptors analysis={analysis} />
           {lines.length > 1 && (
             <ul className="thumbs" aria-label="Molecules in the input">
@@ -266,9 +310,9 @@ export default function PredictPage() {
 
       <div className="readouts">
         {PROPERTY_ORDER.map((key) => (
-          <Readout key={key} propKey={key} value={result ? result[key] : null} loading={loading} />
+          <Readout key={key} propKey={key} value={result ? result[key] : null} loading={loading} onExplain={result ? () => showWhy({ output: key, assay: why.choice.assay }) : undefined} />
         ))}
-        <ToxList toxicity={result ? result.toxicity : null} loading={loading} />
+        <ToxList toxicity={result ? result.toxicity : null} loading={loading} onExplain={result ? (assay) => showWhy({ output: "toxicity", assay }) : undefined} />
       </div>
 
       {answered > 1 && <CompareTable lines={lines} results={run.results} analyses={analyses} names={lines.map((_, i) => nameOf(i))} selected={index} onSelect={setSelected} engine={engine} />}

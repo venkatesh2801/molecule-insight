@@ -44,6 +44,24 @@ function drawOptions({ width, height, bondLineWidth, baseFontSize }) {
   });
 }
 
+// RDKit only reports where it drew each atom through the highlight circles, so every atom gets an invisible,
+// tiny one. The circles are read for their centres and then removed from the drawing. Real highlights would change
+// RDKit's scale, which is why the halos of an explanation are drawn separately (see AtomHalos).
+const ELLIPSE = /<ellipse cx='([\d.-]+)' cy='([\d.-]+)' rx='[\d.-]+' ry='[\d.-]+' class='atom-(\d+)'[^>]*\/>\n?/g;
+
+function drawWithCentres(mol, size, atomCount) {
+  const atoms = Array.from({ length: atomCount }, (_, i) => i);
+  const details = JSON.parse(drawOptions(size));
+  details.atoms = atoms;
+  details.bonds = [];
+  details.highlightColour = [0, 0, 0, 0];
+  details.highlightAtomRadii = Object.fromEntries(atoms.map((i) => [i, 0.05]));
+  const raw = mol.get_svg_with_highlights(JSON.stringify(details));
+  const centres = new Array(atomCount).fill(null);
+  for (const match of raw.matchAll(ELLIPSE)) centres[Number(match[3])] = { x: Number(match[1]), y: Number(match[2]) };
+  return { svg: raw.replace(ELLIPSE, ""), centres };
+}
+
 function tidySvg(svg) {
   return svg
     .replace(/<\?xml[^>]*\?>\s*/, "")
@@ -82,10 +100,16 @@ export function analyse(rdkit, smiles) {
     if (mol && mol.is_valid()) {
       const descriptors = JSON.parse(mol.get_descriptors());
       const json = JSON.parse(mol.get_json());
+      const jsonAtoms = json.molecules[0].atoms;
+      const drawing = drawWithCentres(mol, { width: 640, height: 480, bondLineWidth: 2.6, baseFontSize: 0.62 }, jsonAtoms.length);
       result = {
         valid: true,
         canonical: mol.get_smiles(),
-        formula: formulaParts(json.molecules[0].atoms),
+        formula: formulaParts(jsonAtoms),
+        // One entry per atom in the order of the SMILES, the order explanations use. `viewBox` is the drawing's own.
+        symbols: jsonAtoms.map((atom) => SYMBOLS[(atom.z ?? 6) - 1] ?? "?"),
+        centres: drawing.centres,
+        viewBox: [640, 480],
         weight: descriptors.amw,
         descriptors: {
           clogp: descriptors.CrippenClogP,
@@ -97,7 +121,7 @@ export function analyse(rdkit, smiles) {
           heavy: descriptors.NumHeavyAtoms,
           fsp3: descriptors.FractionCSP3
         },
-        svg: tidySvg(mol.get_svg_with_highlights(drawOptions({ width: 640, height: 480, bondLineWidth: 2.6, baseFontSize: 0.62 })))
+        svg: tidySvg(drawing.svg)
       };
     }
   } catch {

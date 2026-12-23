@@ -4,7 +4,7 @@ import { toxicity as toxReference } from "../lib/properties";
 
 const GROUPS = { NR: "Nuclear receptor", SR: "Stress response" };
 
-function Row({ assay, score, flagged, open, onToggle }) {
+function Row({ assay, score, flagged, open, onToggle, onExplain }) {
   const has = score != null;
   return (
     <motion.li layout="position" className={`tox-row ${flagged ? "is-flagged" : ""}`} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
@@ -35,6 +35,11 @@ function Row({ assay, score, flagged, open, onToggle }) {
           >
             <div className="tox-detail-inner">
               <p>{assay.blurb}</p>
+              {onExplain && (
+                <button type="button" className="link-button" onClick={() => onExplain(assay.id)}>
+                  Show which atoms decide this score
+                </button>
+              )}
               <p>
                 In the training data, {(assay.base_rate * 100).toFixed(1)}% of the {assay.n_measured.toLocaleString("en-US")} molecules tested were active, and {(assay.missing * 100).toFixed(1)}% of labels were
                 missing. Model quality for this assay: AUC {assay.auc_mean.toFixed(2)} ± {assay.auc_sd.toFixed(2)} on random splits ({assay.auc_runs} seeds).
@@ -47,7 +52,7 @@ function Row({ assay, score, flagged, open, onToggle }) {
   );
 }
 
-export default function ToxList({ toxicity, loading }) {
+export default function ToxList({ toxicity, loading, onExplain }) {
   const [showAll, setShowAll] = useState(false);
   const [openId, setOpenId] = useState(null);
   const has = Boolean(toxicity);
@@ -74,7 +79,7 @@ export default function ToxList({ toxicity, loading }) {
       <div className="readout-body">
         <ul className="tox-list">
           {visible.map(({ assay, score, flagged }) => (
-            <Row key={assay.id} assay={assay} score={score} flagged={flagged} open={openId === assay.id} onToggle={() => setOpenId(openId === assay.id ? null : assay.id)} />
+            <Row key={assay.id} assay={assay} score={score} flagged={flagged} open={openId === assay.id} onToggle={() => setOpenId(openId === assay.id ? null : assay.id)} onExplain={onExplain} />
           ))}
         </ul>
 

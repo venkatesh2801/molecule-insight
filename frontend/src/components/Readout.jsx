@@ -5,7 +5,7 @@ import { PROPERTIES, comparisonText, formatSigned, formatValue, referenceFor } f
 
 const SPRING = { stiffness: 100, damping: 15, mass: 1 };
 
-export default function Readout({ propKey, value, loading }) {
+export default function Readout({ propKey, value, loading, onExplain }) {
   const prop = PROPERTIES[propKey];
   const ref = referenceFor(propKey);
   const reduce = useReducedMotion();
@@ -36,6 +36,11 @@ export default function Readout({ propKey, value, loading }) {
           <span className="readout-unit">{prop.unit}</span>
         </p>
         {!has && <p className="readout-ghost">Mean of the measured data</p>}
+        {has && onExplain && (
+          <button type="button" className="link-button readout-why" onClick={onExplain}>
+            Show which atoms decide this
+          </button>
+        )}
       </div>
 
       <div className="readout-body">

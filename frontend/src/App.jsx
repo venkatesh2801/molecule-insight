@@ -5,11 +5,21 @@ import PredictPage from "./pages/PredictPage";
 import ResultsPage from "./pages/ResultsPage";
 import AuditPage from "./pages/AuditPage";
 
+// A new page starts at the top, unless the link names a spot on it (for example /audit#highlights).
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return undefined;
+    }
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(hash.slice(1));
+      if (target) target.scrollIntoView({ block: "start" });
+      else window.scrollTo(0, 0);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash]);
   return null;
 }
 

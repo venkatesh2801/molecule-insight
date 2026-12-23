@@ -40,3 +40,32 @@ export async function predict(smilesList) {
   }
   return body;
 }
+
+// How much each atom of one molecule moves each prediction (POST /api/explain).
+export async function explain(smiles) {
+  let response;
+  try {
+    response = await fetch("/api/explain", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ smiles })
+    });
+  } catch {
+    throw new ApiError("The prediction service is not running.", { code: "offline" });
+  }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const missingRoute = response.status === 404;
+    const message = missingRoute
+      ? "The running API cannot explain predictions yet."
+      : body.error === "model_unavailable"
+        ? "The service is running but the trained models are not loaded."
+        : body.error === "invalid_smiles"
+          ? "The service could not read this structure."
+          : body.error === "molecule_too_large"
+            ? "This molecule is too large to explain."
+            : `The explanation failed (HTTP ${response.status}).`;
+    throw new ApiError(message, { status: response.status, code: missingRoute ? "no_route" : body.error, detail: missingRoute ? "Restart it from the project folder with python main/app.py after updating the code." : body.detail });
+  }
+  return body;
+}

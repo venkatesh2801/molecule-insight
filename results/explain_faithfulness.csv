@@ -1,0 +1,190 @@
+dataset,output,check,n_molecules,value,ci_low,ci_high,unit,note
+esol,measured log solubility in mols per litre,sum_error_max,113,0.0051973,0.00063608,0.0030909,log(mol/L),"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+esol,measured log solubility in mols per litre,share_p90,113,0.53507,,,log(mol/L),90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+esol,measured log solubility in mols per litre,rho_removal,113,0.69286,0.62889,0.7513,Spearman,
+esol,measured log solubility in mols per litre,rho_removal_shuffled,113,0.022806,0.0088487,0.038033,Spearman,shares shuffled inside each molecule
+esol,measured log solubility in mols per litre,rho_removal_reinit,113,-0.057095,-0.1431,0.034029,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+esol,measured log solubility in mols per litre,rho_reinit_abs,113,-0.011312,-0.091803,0.071034,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+esol,measured log solubility in mols per litre,top_atom_delta,113,-0.17084,-0.3051,-0.03199,log(mol/L),change in prediction when the highest-share atom is deleted
+esol,measured log solubility in mols per litre,bottom_atom_delta,113,1.2403,1.1341,1.3464,log(mol/L),change in prediction when the lowest-share atom is deleted
+esol,measured log solubility in mols per litre,typical_atom_delta,113,0.62015,0.55382,0.69171,log(mol/L),change in prediction when an average atom is deleted
+esol,measured log solubility in mols per litre,top_atom_beats_typical,113,0.95575,0.9115,0.99115,fraction,highest-share atom lowers the prediction more than the average atom
+esol,measured log solubility in mols per litre,bottom_atom_beats_typical,113,0.92035,0.86726,0.9646,fraction,lowest-share atom raises the prediction more than the average atom
+esol,measured log solubility in mols per litre,polar_minus_carbon,84,0.54579,0.46558,0.63324,log(mol/L),mean share of N and O atoms minus mean share of C atoms
+esol,measured log solubility in mols per litre,polar_expected_sign,84,0.9881,0.96429,1,fraction,molecules where polar minus carbon has the expected sign (+)
+esol,measured log solubility in mols per litre,polar_expected_sign_reinit,84,0.47619,0.36905,0.58333,fraction,"same, for the network with re-initialised weights"
+esol,measured log solubility in mols per litre,rho_other_seeds,113,0.89047,0.86217,0.91638,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+lipophilicity,exp,sum_error_max,420,0.0067274,0.00090574,0.00289,logD,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+lipophilicity,exp,share_p90,420,0.42704,,,logD,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+lipophilicity,exp,rho_removal,420,0.7092,0.69479,0.72378,Spearman,
+lipophilicity,exp,rho_removal_shuffled,420,-0.00033082,-0.0046899,0.0039584,Spearman,shares shuffled inside each molecule
+lipophilicity,exp,rho_removal_reinit,420,0.091672,0.071478,0.11249,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+lipophilicity,exp,rho_reinit_abs,420,0.032171,0.008287,0.054613,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+lipophilicity,exp,top_atom_delta,420,-0.53144,-0.57492,-0.49052,logD,change in prediction when the highest-share atom is deleted
+lipophilicity,exp,bottom_atom_delta,420,0.80306,0.73813,0.86484,logD,change in prediction when the lowest-share atom is deleted
+lipophilicity,exp,typical_atom_delta,420,-0.17593,-0.1893,-0.16273,logD,change in prediction when an average atom is deleted
+lipophilicity,exp,top_atom_beats_typical,420,0.84286,0.80714,0.87857,fraction,highest-share atom lowers the prediction more than the average atom
+lipophilicity,exp,bottom_atom_beats_typical,420,0.99762,0.99286,1,fraction,lowest-share atom raises the prediction more than the average atom
+lipophilicity,exp,polar_minus_carbon,419,-0.63625,-0.66535,-0.60696,logD,mean share of N and O atoms minus mean share of C atoms
+lipophilicity,exp,polar_expected_sign,419,1,1,1,fraction,molecules where polar minus carbon has the expected sign (-)
+lipophilicity,exp,polar_expected_sign_reinit,419,0.50119,0.45579,0.54654,fraction,"same, for the network with re-initialised weights"
+lipophilicity,exp,rho_other_seeds,420,0.84643,0.8388,0.85397,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+freesolv,hydration_energy,sum_error_max,61,0.059992,0.00079593,0.0074374,kcal/mol,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+freesolv,hydration_energy,share_p90,61,1.5648,,,kcal/mol,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+freesolv,hydration_energy,rho_removal,61,0.53167,0.42249,0.62901,Spearman,
+freesolv,hydration_energy,rho_removal_shuffled,61,0.0028527,-0.017854,0.024418,Spearman,shares shuffled inside each molecule
+freesolv,hydration_energy,rho_removal_reinit,61,0.238,0.099235,0.37677,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+freesolv,hydration_energy,rho_reinit_abs,61,0.16893,0.054812,0.29129,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+freesolv,hydration_energy,top_atom_delta,61,0.27733,-0.15368,0.74404,kcal/mol,change in prediction when the highest-share atom is deleted
+freesolv,hydration_energy,bottom_atom_delta,61,1.4503,1.0144,1.9124,kcal/mol,change in prediction when the lowest-share atom is deleted
+freesolv,hydration_energy,typical_atom_delta,61,0.47854,0.14585,0.85416,kcal/mol,change in prediction when an average atom is deleted
+freesolv,hydration_energy,top_atom_beats_typical,61,0.67213,0.55738,0.78689,fraction,highest-share atom lowers the prediction more than the average atom
+freesolv,hydration_energy,bottom_atom_beats_typical,61,0.96721,0.91803,1,fraction,lowest-share atom raises the prediction more than the average atom
+freesolv,hydration_energy,polar_minus_carbon,37,-2.6642,-3.1049,-2.2709,kcal/mol,mean share of N and O atoms minus mean share of C atoms
+freesolv,hydration_energy,polar_expected_sign,37,1,1,1,fraction,molecules where polar minus carbon has the expected sign (-)
+freesolv,hydration_energy,polar_expected_sign_reinit,37,0.56757,0.40541,0.72973,fraction,"same, for the network with re-initialised weights"
+freesolv,hydration_energy,rho_other_seeds,61,0.8617,0.80187,0.91203,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,NR-AR,sum_error_max,782,0.028327,0.0020172,0.0078354,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,NR-AR,share_p90,782,0.47994,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,NR-AR,rho_removal,781,0.7745,0.75873,0.79002,Spearman,
+tox21,NR-AR,rho_removal_shuffled,781,-0.00054091,-0.0050566,0.0041385,Spearman,shares shuffled inside each molecule
+tox21,NR-AR,rho_removal_reinit,781,0.092291,0.066442,0.11881,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,NR-AR,rho_reinit_abs,781,0.079671,0.054792,0.10346,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,NR-AR,top_atom_delta,781,-1.5366,-1.593,-1.4815,log-odds,change in prediction when the highest-share atom is deleted
+tox21,NR-AR,bottom_atom_delta,781,0.22134,0.1976,0.24416,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,NR-AR,typical_atom_delta,781,-0.55182,-0.57101,-0.53256,log-odds,change in prediction when an average atom is deleted
+tox21,NR-AR,top_atom_beats_typical,781,0.95262,0.93726,0.96799,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,NR-AR,bottom_atom_beats_typical,781,0.95647,0.9411,0.97055,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,NR-AR,rho_other_seeds,781,0.84013,0.82926,0.85024,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,NR-AR-LBD,sum_error_max,782,0.028362,0.0021417,0.0090623,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,NR-AR-LBD,share_p90,782,0.63269,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,NR-AR-LBD,rho_removal,781,0.79137,0.77573,0.80605,Spearman,
+tox21,NR-AR-LBD,rho_removal_shuffled,781,-0.0010973,-0.0055179,0.0036884,Spearman,shares shuffled inside each molecule
+tox21,NR-AR-LBD,rho_removal_reinit,781,0.28476,0.25772,0.3107,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,NR-AR-LBD,rho_reinit_abs,781,-0.0064391,-0.032472,0.019785,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,NR-AR-LBD,top_atom_delta,781,-1.961,-2.0312,-1.8924,log-odds,change in prediction when the highest-share atom is deleted
+tox21,NR-AR-LBD,bottom_atom_delta,781,0.32137,0.29019,0.35264,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,NR-AR-LBD,typical_atom_delta,781,-0.69669,-0.72266,-0.67166,log-odds,change in prediction when an average atom is deleted
+tox21,NR-AR-LBD,top_atom_beats_typical,781,0.95647,0.9411,0.97055,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,NR-AR-LBD,bottom_atom_beats_typical,781,0.96031,0.94622,0.97311,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,NR-AR-LBD,rho_other_seeds,781,0.84521,0.83454,0.85469,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,NR-AhR,sum_error_max,782,0.026627,0.0017147,0.0082054,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,NR-AhR,share_p90,782,0.5647,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,NR-AhR,rho_removal,781,0.7891,0.77428,0.80275,Spearman,
+tox21,NR-AhR,rho_removal_shuffled,781,0.0013965,-0.0032602,0.0057885,Spearman,shares shuffled inside each molecule
+tox21,NR-AhR,rho_removal_reinit,781,0.090231,0.064699,0.11745,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,NR-AhR,rho_reinit_abs,781,-0.21562,-0.2422,-0.19017,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,NR-AhR,top_atom_delta,781,-1.4496,-1.5158,-1.3863,log-odds,change in prediction when the highest-share atom is deleted
+tox21,NR-AhR,bottom_atom_delta,781,0.3924,0.35895,0.42354,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,NR-AhR,typical_atom_delta,781,-0.48768,-0.51761,-0.45903,log-odds,change in prediction when an average atom is deleted
+tox21,NR-AhR,top_atom_beats_typical,781,0.92958,0.91165,0.9475,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,NR-AhR,bottom_atom_beats_typical,781,0.95903,0.94494,0.97183,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,NR-AhR,rho_other_seeds,781,0.87517,0.86683,0.88295,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,NR-Aromatase,sum_error_max,782,0.035534,0.0023733,0.009816,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,NR-Aromatase,share_p90,782,0.57845,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,NR-Aromatase,rho_removal,781,0.76737,0.75267,0.78138,Spearman,
+tox21,NR-Aromatase,rho_removal_shuffled,781,-0.0038805,-0.0082348,0.00047509,Spearman,shares shuffled inside each molecule
+tox21,NR-Aromatase,rho_removal_reinit,781,0.010301,-0.01593,0.036772,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,NR-Aromatase,rho_reinit_abs,781,0.059561,0.036799,0.082407,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,NR-Aromatase,top_atom_delta,781,-1.8127,-1.8792,-1.7441,log-odds,change in prediction when the highest-share atom is deleted
+tox21,NR-Aromatase,bottom_atom_delta,781,0.26613,0.22943,0.30207,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,NR-Aromatase,typical_atom_delta,781,-0.71251,-0.74016,-0.68521,log-odds,change in prediction when an average atom is deleted
+tox21,NR-Aromatase,top_atom_beats_typical,781,0.93214,0.91421,0.9475,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,NR-Aromatase,bottom_atom_beats_typical,781,0.95647,0.94238,0.97055,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,NR-Aromatase,rho_other_seeds,781,0.84607,0.83673,0.85504,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,NR-ER,sum_error_max,782,0.015496,0.0015076,0.0056773,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,NR-ER,share_p90,782,0.3494,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,NR-ER,rho_removal,781,0.79642,0.78108,0.8103,Spearman,
+tox21,NR-ER,rho_removal_shuffled,781,-0.0015553,-0.0061464,0.0029826,Spearman,shares shuffled inside each molecule
+tox21,NR-ER,rho_removal_reinit,781,-0.4463,-0.46661,-0.42559,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,NR-ER,rho_reinit_abs,781,-0.12182,-0.14631,-0.096483,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,NR-ER,top_atom_delta,781,-0.98895,-1.0278,-0.9532,log-odds,change in prediction when the highest-share atom is deleted
+tox21,NR-ER,bottom_atom_delta,781,0.17684,0.1566,0.1981,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,NR-ER,typical_atom_delta,781,-0.37419,-0.38782,-0.35927,log-odds,change in prediction when an average atom is deleted
+tox21,NR-ER,top_atom_beats_typical,781,0.95262,0.93726,0.96671,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,NR-ER,bottom_atom_beats_typical,781,0.95391,0.93854,0.96799,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,NR-ER,rho_other_seeds,781,0.85447,0.84499,0.86399,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,NR-ER-LBD,sum_error_max,782,0.030745,0.0020217,0.0084943,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,NR-ER-LBD,share_p90,782,0.56632,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,NR-ER-LBD,rho_removal,781,0.79086,0.77542,0.80584,Spearman,
+tox21,NR-ER-LBD,rho_removal_shuffled,781,-0.0051924,-0.0096579,-0.00068574,Spearman,shares shuffled inside each molecule
+tox21,NR-ER-LBD,rho_removal_reinit,781,0.11632,0.087797,0.14404,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,NR-ER-LBD,rho_reinit_abs,781,-0.013106,-0.036997,0.0099263,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,NR-ER-LBD,top_atom_delta,781,-1.8209,-1.884,-1.7538,log-odds,change in prediction when the highest-share atom is deleted
+tox21,NR-ER-LBD,bottom_atom_delta,781,0.24769,0.21482,0.27874,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,NR-ER-LBD,typical_atom_delta,781,-0.68326,-0.70619,-0.65859,log-odds,change in prediction when an average atom is deleted
+tox21,NR-ER-LBD,top_atom_beats_typical,781,0.94878,0.93214,0.96415,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,NR-ER-LBD,bottom_atom_beats_typical,781,0.95262,0.93726,0.96671,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,NR-ER-LBD,rho_other_seeds,781,0.85291,0.8425,0.86256,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,NR-PPAR-gamma,sum_error_max,782,0.032908,0.0024235,0.0093348,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,NR-PPAR-gamma,share_p90,782,0.50118,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,NR-PPAR-gamma,rho_removal,781,0.76498,0.74894,0.78074,Spearman,
+tox21,NR-PPAR-gamma,rho_removal_shuffled,781,-0.0024941,-0.0070002,0.0021033,Spearman,shares shuffled inside each molecule
+tox21,NR-PPAR-gamma,rho_removal_reinit,781,0.18651,0.16157,0.21144,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,NR-PPAR-gamma,rho_reinit_abs,781,-0.1156,-0.14106,-0.091096,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,NR-PPAR-gamma,top_atom_delta,781,-1.7436,-1.8098,-1.6749,log-odds,change in prediction when the highest-share atom is deleted
+tox21,NR-PPAR-gamma,bottom_atom_delta,781,0.20923,0.17789,0.23855,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,NR-PPAR-gamma,typical_atom_delta,781,-0.67467,-0.70045,-0.64888,log-odds,change in prediction when an average atom is deleted
+tox21,NR-PPAR-gamma,top_atom_beats_typical,781,0.9411,0.92446,0.95647,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,NR-PPAR-gamma,bottom_atom_beats_typical,781,0.95006,0.93342,0.96415,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,NR-PPAR-gamma,rho_other_seeds,781,0.83356,0.82323,0.84322,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,SR-ARE,sum_error_max,782,0.032475,0.0016919,0.0069865,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,SR-ARE,share_p90,782,0.46597,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,SR-ARE,rho_removal,781,0.77793,0.76225,0.79308,Spearman,
+tox21,SR-ARE,rho_removal_shuffled,781,0.00048459,-0.0040848,0.0050821,Spearman,shares shuffled inside each molecule
+tox21,SR-ARE,rho_removal_reinit,781,-0.046117,-0.072625,-0.019216,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,SR-ARE,rho_reinit_abs,781,-0.17673,-0.20169,-0.15337,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,SR-ARE,top_atom_delta,781,-1.4361,-1.4932,-1.3811,log-odds,change in prediction when the highest-share atom is deleted
+tox21,SR-ARE,bottom_atom_delta,781,0.14426,0.11598,0.1741,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,SR-ARE,typical_atom_delta,781,-0.60036,-0.62208,-0.57904,log-odds,change in prediction when an average atom is deleted
+tox21,SR-ARE,top_atom_beats_typical,781,0.94622,0.92958,0.96159,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,SR-ARE,bottom_atom_beats_typical,781,0.94622,0.92958,0.96159,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,SR-ARE,rho_other_seeds,781,0.84979,0.83975,0.85935,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,SR-ATAD5,sum_error_max,782,0.023528,0.0019349,0.008769,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,SR-ATAD5,share_p90,782,0.54526,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,SR-ATAD5,rho_removal,781,0.78998,0.7738,0.80537,Spearman,
+tox21,SR-ATAD5,rho_removal_shuffled,781,0.0040963,-0.00058616,0.0087683,Spearman,shares shuffled inside each molecule
+tox21,SR-ATAD5,rho_removal_reinit,781,0.099206,0.073354,0.12433,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,SR-ATAD5,rho_reinit_abs,781,0.25526,0.23084,0.27971,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,SR-ATAD5,top_atom_delta,781,-1.7282,-1.7947,-1.6598,log-odds,change in prediction when the highest-share atom is deleted
+tox21,SR-ATAD5,bottom_atom_delta,781,0.29335,0.26542,0.32311,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,SR-ATAD5,typical_atom_delta,781,-0.64661,-0.67275,-0.62173,log-odds,change in prediction when an average atom is deleted
+tox21,SR-ATAD5,top_atom_beats_typical,781,0.93598,0.91805,0.95391,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,SR-ATAD5,bottom_atom_beats_typical,781,0.96543,0.95134,0.97823,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,SR-ATAD5,rho_other_seeds,781,0.8512,0.84087,0.8605,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,SR-HSE,sum_error_max,782,0.027022,0.0019184,0.0076885,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,SR-HSE,share_p90,782,0.53853,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,SR-HSE,rho_removal,781,0.77677,0.7628,0.79121,Spearman,
+tox21,SR-HSE,rho_removal_shuffled,781,0.00043323,-0.0041944,0.0052156,Spearman,shares shuffled inside each molecule
+tox21,SR-HSE,rho_removal_reinit,781,-0.16248,-0.18614,-0.14049,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,SR-HSE,rho_reinit_abs,781,0.18089,0.15524,0.20645,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,SR-HSE,top_atom_delta,781,-1.6321,-1.6953,-1.5671,log-odds,change in prediction when the highest-share atom is deleted
+tox21,SR-HSE,bottom_atom_delta,781,0.26895,0.23378,0.30288,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,SR-HSE,typical_atom_delta,781,-0.61238,-0.63718,-0.58802,log-odds,change in prediction when an average atom is deleted
+tox21,SR-HSE,top_atom_beats_typical,781,0.93854,0.9219,0.95519,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,SR-HSE,bottom_atom_beats_typical,781,0.95391,0.93726,0.96799,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,SR-HSE,rho_other_seeds,781,0.84609,0.83561,0.85631,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,SR-MMP,sum_error_max,782,0.033448,0.002065,0.0088476,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,SR-MMP,share_p90,782,0.7537,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,SR-MMP,rho_removal,781,0.77094,0.75527,0.78555,Spearman,
+tox21,SR-MMP,rho_removal_shuffled,781,-0.00089781,-0.0052709,0.0037897,Spearman,shares shuffled inside each molecule
+tox21,SR-MMP,rho_removal_reinit,781,-0.13557,-0.1687,-0.10413,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,SR-MMP,rho_reinit_abs,781,-0.16728,-0.19348,-0.14256,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,SR-MMP,top_atom_delta,781,-2.0323,-2.1113,-1.9525,log-odds,change in prediction when the highest-share atom is deleted
+tox21,SR-MMP,bottom_atom_delta,781,0.36627,0.31951,0.41373,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,SR-MMP,typical_atom_delta,781,-0.79961,-0.83336,-0.76584,log-odds,change in prediction when an average atom is deleted
+tox21,SR-MMP,top_atom_beats_typical,781,0.9411,0.92446,0.95775,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,SR-MMP,bottom_atom_beats_typical,781,0.95519,0.93982,0.96927,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,SR-MMP,rho_other_seeds,781,0.8422,0.83094,0.85246,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
+tox21,SR-p53,sum_error_max,782,0.032651,0.0022615,0.010015,log-odds,"value = max, ci_low = median, ci_high = 95th percentile of |baseline + shares - prediction|"
+tox21,SR-p53,share_p90,782,0.57205,,,log-odds,90th percentile of the absolute atom shares: the share that draws a full-size halo on the Predict page
+tox21,SR-p53,rho_removal,781,0.77832,0.76269,0.7938,Spearman,
+tox21,SR-p53,rho_removal_shuffled,781,-0.00062331,-0.0050236,0.003936,Spearman,shares shuffled inside each molecule
+tox21,SR-p53,rho_removal_reinit,781,-0.33951,-0.36347,-0.3135,Spearman,signed shares against the shares of a network with re-initialised weights; the sign of an untrained output is arbitrary
+tox21,SR-p53,rho_reinit_abs,781,-0.097092,-0.12407,-0.069486,Spearman,absolute shares against the absolute shares of a network with re-initialised weights
+tox21,SR-p53,top_atom_delta,781,-1.8897,-1.9643,-1.8188,log-odds,change in prediction when the highest-share atom is deleted
+tox21,SR-p53,bottom_atom_delta,781,0.21745,0.18358,0.24989,log-odds,change in prediction when the lowest-share atom is deleted
+tox21,SR-p53,typical_atom_delta,781,-0.76278,-0.78923,-0.73638,log-odds,change in prediction when an average atom is deleted
+tox21,SR-p53,top_atom_beats_typical,781,0.93854,0.92061,0.95519,fraction,highest-share atom lowers the prediction more than the average atom
+tox21,SR-p53,bottom_atom_beats_typical,781,0.96159,0.9475,0.97439,fraction,lowest-share atom raises the prediction more than the average atom
+tox21,SR-p53,rho_other_seeds,781,0.84772,0.83792,0.85737,Spearman,"shares of this model vs shares of models trained again with seeds [1, 2]"
