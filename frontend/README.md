@@ -17,8 +17,8 @@ React 18 and Vite. Three pages:
 ```bash
 npm install
 npm run dev        # http://localhost:5173, proxies /api and /health to http://localhost:8001
-npm test           # 19 tests: the drawing, the physics and the atom swaps (Node 20 or newer)
-npm run build      # production build in dist/
+npm test           # 22 tests: the drawing, the physics, the atom swaps and how API errors are worded (Node 20 or newer)
+npm run build      # production build in dist/; the Flask API serves it when it exists (the Docker image does this)
 ```
 
 Start the API from the repository root with `python main/app.py` (port 8001). The coloured dot in the navigation bar shows

@@ -2,10 +2,39 @@
 
 ![CI](https://github.com/venkatesh2801/p2pl/actions/workflows/ci.yml/badge.svg)
 
-Predicts aqueous solubility, lipophilicity, hydration free energy and 12 toxicity assays from a SMILES string,
-using Chemprop message-passing networks, behind a Flask API and a React front end.
+![Bisphenol A in the app: hover an atom, drag it, swap an OH for NH2, undo, then look at lipophilicity](docs/demo.gif)
+
+Type a SMILES string and get four properties from Chemprop message-passing networks: aqueous solubility, lipophilicity,
+hydration free energy and 12 toxicity assays. The molecule is a piece of jelly you can play with. Drag an atom and the rest
+follows, click one to swap its element and see how each answer moves, and see which atoms push a prediction up or down.
+Behind it are a Flask API and a React page.
+
 The interesting part of this repository is the evaluation: it audits the standard MoleculeNet pipeline, fixes two
 data bugs, and measures how much random splits, leaked benchmarks and single seeds flatter the numbers.
+
+| Results: Chemprop against a random forest, per split and seed | Audit: what was wrong, and what is fixed |
+| --- | --- |
+| ![The Results page](docs/results.png) | ![The Audit page](docs/audit.png) |
+
+## Run it
+
+The web page and the four trained models are one Docker image. The first build downloads PyTorch and takes a few minutes.
+
+```bash
+docker build -t p2pl .
+docker run --rm -p 7860:7860 p2pl
+```
+
+Then open <http://localhost:7860>. The four model files the app serves (1.3 MB each) are committed, so nothing else needs
+downloading. The API refuses more than 100 molecules per request and SMILES strings over 1,000 characters.
+
+To work on the code, run the two halves separately:
+
+```bash
+pip install -r requirements.txt
+python main/app.py                           # API on port 8001; loads the models at start-up, /health says whether they loaded
+cd frontend && npm install && npm run dev    # page on port 5173, forwards /api to port 8001
+```
 
 Every number below states its split, seed count and units. All runs: Chemprop 2.3.1, default architecture,
 30 epochs, CPU, untuned. Mean +/- sample sd over seeds.
@@ -121,9 +150,9 @@ python main/scripts/export_frontend_data.py --examples  # refresh the JSON the f
 python -m pytest -q tests                  # no PyTorch needed (see requirements-ci.txt)
 ```
 
-Run the API with `python main/app.py` (port 8001; it loads all four models at start-up, and `/health` reports whether they
-loaded), then the front end with `cd frontend && npm install && npm run dev`. Model weights are git-ignored;
-`train_api_models.py` regenerates them.
+The four models the app serves (`main/models/*/fold_0/model_0/model_v2.pt`) are committed so a clone can run. Every other
+checkpoint, such as those under `runs/`, is git-ignored; `train_api_models.py` regenerates the four. How to start the app is
+under Run it above.
 
 The front end has three pages: Predict (a SMILES string in, four properties out, with the molecule drawn in the browser by
 RDKit's WebAssembly build), Results (every figure above, drawn from the evaluation runs) and Audit (what was wrong with the
@@ -145,8 +174,11 @@ saved example predictions, which needs the trained models). Tests that load the 
 | `main/scripts/explain.py` | per-atom explanations: integrated gradients on the model inputs |
 | `main/scripts/explain_eval.py` | the checks the explanations must pass (deleting atoms, shuffled and untrained controls, retrained models) |
 | `main/scripts/export_frontend_data.py` | writes the JSON the Results and Audit pages draw from |
-| `main/app.py` | Flask API: `GET /health`, `POST /api/predict`, `POST /api/explain` |
+| `main/app.py` | Flask API: `GET /health`, `POST /api/predict`, `POST /api/explain`; also serves the built page when `frontend/dist` exists |
+| `main/models/` | the four trained models the API serves, with their training arguments |
 | `frontend/` | React + Vite app: Predict, Results and Audit pages |
+| `Dockerfile` | one image: builds the page, installs CPU PyTorch, runs the app with gunicorn |
+| `docs/` | the recording and screenshots at the top of this file |
 | `tests/` | data sanity, split properties, API failure behaviour, connectivity keys, batch-size checks for inference |
 | `results/` | all result tables and per-run CSVs |
 
