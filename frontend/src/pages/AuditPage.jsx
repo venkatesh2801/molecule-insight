@@ -4,7 +4,7 @@ import explain from "../data/explain.json";
 import { cell, crossCell, fmt, pm, verdict } from "../lib/evaluation";
 import { formatSigned, toxicity as toxReference } from "../lib/properties";
 
-const REPO = "https://github.com/venkatesh2801/p2pl";
+const REPO = "https://github.com/venkatesh2801/molecule-insight";
 const pr = (n) => <a href={`${REPO}/pull/${n}`}>PR&nbsp;#{n}</a>;
 const pct = (value) => `${Math.round(100 * value)}%`;
 const count = (n) => n.toLocaleString("en-US");

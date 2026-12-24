@@ -21,7 +21,7 @@ MAX_SMILES_LENGTH = 1000
 
 # The built web page. When frontend/dist exists this server hands it out too, so one process is the whole app (the
 # Docker image works this way). While developing, Vite serves the pages and this is never used.
-app.config["FRONTEND_DIST"] = os.environ.get("P2PL_FRONTEND_DIST") or os.path.join(
+app.config["FRONTEND_DIST"] = os.environ.get("FRONTEND_DIST") or os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist"
 )
 mimetypes.add_type("application/wasm", ".wasm")  # RDKit's WebAssembly file must be served with this type
