@@ -50,6 +50,8 @@ toxicity_preds.csv
 *.pt
 *.pth
 *.ckpt
+# ...except the four models the app serves (1.3 MB each), so a fresh clone can run the app
+!main/models/*/fold_0/model_0/model_v2.pt
 
 # Optional large data/model folders
 # Uncomment if you do not want to commit datasets or trained models

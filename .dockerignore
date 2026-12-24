@@ -1,0 +1,10 @@
+# Keeps the build context small: training runs alone can be hundreds of megabytes.
+.git
+.github
+.venv
+venv
+runs
+**/__pycache__
+.pytest_cache
+frontend/node_modules
+frontend/dist

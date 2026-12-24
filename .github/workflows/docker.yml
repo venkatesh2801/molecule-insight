@@ -1,0 +1,36 @@
+name: Docker image
+
+# Builds the image and starts it, so a broken Dockerfile, a missing model file or a page that does not load fails here
+# and not on someone else's machine.
+on:
+  push:
+    branches: [master]
+    paths: [Dockerfile, .dockerignore, requirements.txt, "main/**", "frontend/**", ".github/workflows/docker.yml"]
+  pull_request:
+    paths: [Dockerfile, .dockerignore, requirements.txt, "main/**", "frontend/**", ".github/workflows/docker.yml"]
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t p2pl:ci .
+      - name: Start it and wait for the models to load
+        run: |
+          docker run -d --name p2pl -p 7860:7860 p2pl:ci
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:7860/health; then echo; exit 0; fi
+            sleep 2
+          done
+          echo "the models did not load within two minutes"
+          exit 1
+      - name: Check the page and one prediction
+        run: |
+          curl -fsS http://localhost:7860/ | grep -q "<title>Molecule Insight</title>"
+          curl -fsS http://localhost:7860/results | grep -q "<title>Molecule Insight</title>"
+          curl -fsS -X POST http://localhost:7860/api/predict -H "Content-Type: application/json" -d '{"smiles": ["CCO"]}' \
+            | python3 -c "import json, sys; answer = json.load(sys.stdin)['CCO']; assert -2 < answer['solubility'] < 1, answer; print('ethanol solubility', answer['solubility'])"
+      - name: Container log
+        if: failure()
+        run: docker logs p2pl

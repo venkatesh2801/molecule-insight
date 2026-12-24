@@ -10,6 +10,9 @@ export class ApiError extends Error {
 // A server error with no JSON in it is not an answer from the API. It is the dev proxy saying nothing is listening.
 const isSilent = (response, body) => response.status >= 500 && Object.keys(body).length === 0;
 
+// The server's own limits (too many molecules, a very long SMILES). Its message already says what to change.
+const LIMIT_ERRORS = new Set(["too_many_molecules", "smiles_too_long", "request_too_large"]);
+
 export async function fetchHealth() {
   try {
     const response = await fetch("/health");
@@ -40,7 +43,9 @@ export async function predict(smilesList) {
         ? "The service is running but the trained models are not loaded."
         : body.error === "prediction_failed"
           ? "The models failed while predicting."
-          : `Prediction failed (HTTP ${response.status}).`;
+          : LIMIT_ERRORS.has(body.error) && body.detail
+            ? body.detail
+            : `Prediction failed (HTTP ${response.status}).`;
     throw new ApiError(message, { status: response.status, code: body.error, detail: body.detail });
   }
   return body;
@@ -70,7 +75,9 @@ export async function explain(smiles) {
           ? "The service could not read this structure."
           : body.error === "molecule_too_large"
             ? "This molecule is too large to explain."
-            : `The explanation failed (HTTP ${response.status}).`;
+            : LIMIT_ERRORS.has(body.error) && body.detail
+              ? body.detail
+              : `The explanation failed (HTTP ${response.status}).`;
     throw new ApiError(message, { status: response.status, code: missingRoute ? "no_route" : body.error, detail: missingRoute ? "Restart it from the project folder with python main/app.py after updating the code." : body.detail });
   }
   return body;
