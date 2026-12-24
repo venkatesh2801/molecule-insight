@@ -45,7 +45,7 @@ export default function App() {
             Models: Chemprop 2.3.1, 30 epochs, trained on CPU. Data: ESOL, Lipophilicity, FreeSolv and Tox21 from MoleculeNet. For research
             and teaching, not for safety or regulatory decisions.
           </p>
-          <a href="https://github.com/venkatesh2801/p2pl">Source on GitHub</a>
+          <a href="https://github.com/venkatesh2801/molecule-insight">Source on GitHub</a>
         </div>
       </footer>
     </>

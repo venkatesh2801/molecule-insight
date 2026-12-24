@@ -1,6 +1,6 @@
-# p2pl: molecular property prediction with graph neural networks
+# Molecule Insight: molecular property prediction with graph neural networks
 
-![CI](https://github.com/venkatesh2801/p2pl/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/venkatesh2801/molecule-insight/actions/workflows/ci.yml/badge.svg)
 
 ![Bisphenol A in the app: hover an atom, drag it, swap an OH for NH2, undo, then look at lipophilicity](docs/demo.gif)
 
@@ -21,8 +21,8 @@ data bugs, and measures how much random splits, leaked benchmarks and single see
 The web page and the four trained models are one Docker image. The first build downloads PyTorch and takes a few minutes.
 
 ```bash
-docker build -t p2pl .
-docker run --rm -p 7860:7860 p2pl
+docker build -t molecule-insight .
+docker run --rm -p 7860:7860 molecule-insight
 ```
 
 Then open <http://localhost:7860>. The four model files the app serves (1.3 MB each) are committed, so nothing else needs

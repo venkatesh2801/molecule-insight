@@ -1,7 +1,7 @@
 # One image that runs the whole app: the React page and the Flask API with the four trained models.
 #
-#   docker build -t p2pl .
-#   docker run --rm -p 7860:7860 p2pl        then open http://localhost:7860
+#   docker build -t molecule-insight .
+#   docker run --rm -p 7860:7860 molecule-insight   then open http://localhost:7860
 
 # --- 1. build the web page ---
 FROM node:22-slim AS web
